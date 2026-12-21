@@ -1,0 +1,64 @@
+import Link from 'next/link'
+import { ArrowDownRight, ArrowUpRight, AudioLines } from 'lucide-react'
+import { SiteHeader } from '@/components/site-header'
+import { CATEGORIES, categoryHref, categoryMeta } from '@/lib/site'
+import { NewsletterForm } from './newsletter-form'
+import { StoryBrowser } from './story-browser'
+import type { StorySummary } from './types'
+
+export function HomePage({ stories, rightNow }: { stories: StorySummary[]; rightNow?: React.ReactNode }) {
+  const picks = stories.filter((story) => story.weeklyPick).slice(0, 3)
+  const cover = stories[0]
+  const ticker = ['MOVIES', 'MUSIC', 'SPORT', 'ENTERTAINMENT', 'ART', 'CULTURE', 'GOOD TASTE IS A GROUP PROJECT', 'MAKE A NIGHT OF IT']
+
+  return (
+    <main className="min-h-screen bg-background text-foreground">
+      <SiteHeader />
+
+      <section className="hero" id="top">
+        <div className="hero-copy"><div className="eyebrow"><span className="live-dot" /> INDEPENDENT CULTURE JOURNAL <span>VOL. 04 — 2026</span></div><h1>For the<br />culture <em>curious.</em></h1><div className="hero-bottom"><p>What to watch, hear, play and feel next. Movies, music, sport, entertainment &amp; everything in between.</p><a className="round-link" href="#dispatches" aria-label="Explore the latest stories"><ArrowDownRight size={24} /></a></div></div>
+        <Link className="hero-image" href={cover ? `/stories/${cover.slug}` : '#dispatches'} aria-label={cover ? `Read ${cover.title}` : 'Explore the latest stories'}><img src={cover?.image.replace(/w=\d+/, 'w=1400') || '/images/afterhours-feature.png'} alt="" fetchPriority="high" /><span className="hero-image-tag">THE COVER STORY <span>NEW TODAY</span></span><div className="hero-feature"><span>{cover ? `${cover.format} / ${cover.category}` : 'THE LATEST'}</span><h2>{cover?.title || 'The things we feel together'}</h2><span className="feature-cta">STEP INSIDE <ArrowUpRight size={16} /></span></div></Link>
+      </section>
+
+      <div className="ticker" aria-hidden="true"><div className="ticker-track">{[...ticker, ...ticker].map((item, index) => <span key={index} className="ticker-item"><span>{item}</span><b>•</b></span>)}</div></div>
+
+      {rightNow}
+
+      <section className="scenes section-wrap" aria-labelledby="scenes-title">
+        <div className="section-heading"><div><span className="section-kicker">WHAT ARE YOU IN THE MOOD FOR?</span><h2 id="scenes-title">Pick your <em>scene</em></h2></div><p>Six doors into the night.<br />Each one leads somewhere good.</p></div>
+        <div className="scene-grid">
+          {CATEGORIES.map((category) => {
+            const meta = categoryMeta[category]
+            const inCategory = stories.filter((story) => story.category === category)
+            const lead = inCategory[0]
+            return (
+              <Link key={category} href={categoryHref(category)} className="scene-card" style={{ '--accent': meta.accent } as React.CSSProperties}>
+                {lead && <img src={lead.image} alt="" loading="lazy" />}
+                <span className="scene-count font-mono">{inCategory.length.toString().padStart(2, '0')} STORIES</span>
+                <div><h3>{category}</h3><p>{meta.blurb}</p></div>
+                <span className="scene-arrow"><ArrowUpRight size={20} /></span>
+              </Link>
+            )
+          })}
+        </div>
+      </section>
+
+      <section className="weekly-picks section-wrap" aria-labelledby="weekly-picks-title">
+        <div className="section-heading"><div><span className="section-kicker">A FRESH EDIT, EVERY WEEK</span><h2 id="weekly-picks-title">Tonight&apos;s <em>picks</em></h2></div><p>Three things to take<br />with you into the night.</p></div>
+        {picks.length ? <div className="picks-grid">{picks.map((story, index) => <Link className="pick-card" href={`/stories/${story.slug}`} key={story.slug} style={{ '--accent': categoryMeta[story.category].accent } as React.CSSProperties}><span className="pick-number font-mono">PICK 0{index + 1}</span><img src={story.image} alt="" loading="lazy" /><span className="pick-category"><i />{story.category} <ArrowUpRight size={14} /></span><h3>{story.title}</h3><p>{story.detail}</p></Link>)}</div> : <p className="empty-picks">The next edit is on its way. Check back soon.</p>}
+      </section>
+
+      <StoryBrowser stories={stories} />
+
+      <section className="manifesto" id="about"><div className="manifesto-mark"><AudioLines size={24} /></div><span>THE AFTERHOURS POINT OF VIEW</span><h2>Culture isn&apos;t a feed.<br />It&apos;s a <em>feeling.</em></h2><p>We follow the things that move us — the films, the records, the games and the people making them. No hot takes, no noise. Just good finds, passed between friends.</p><a href="#newsletter">JOIN THE WEEKLY EDIT <ArrowUpRight size={15} /></a><div className="manifesto-note">INDEPENDENT BY NATURE<br />OPEN LATE BY DESIGN</div></section>
+
+      <section className="newsletter" id="newsletter"><div><span className="section-kicker">A NOTE FROM US TO YOU</span><h2>Good things,<br /><em>weekly.</em></h2><p>One email a week: what to watch, hear, play and go to. Free, and easy to leave.</p></div><NewsletterForm /></section>
+      <footer className="site-footer">
+        <Link className="footer-brand" href="/">AFTERHOURS<span>.</span></Link>
+        <nav className="footer-nav" aria-label="Footer">{CATEGORIES.map((category) => <Link key={category} href={categoryHref(category)}>{category.toUpperCase()}</Link>)}<a href="/feed.xml">RSS</a></nav>
+        <span>© 2026 AFTERHOURS STUDIO</span>
+        <a href="#top">BACK TO TOP ↑</a>
+      </footer>
+    </main>
+  )
+}

@@ -1,19 +1,28 @@
 'use client'
 
 import { useState } from 'react'
-import { Check, Link2, Send } from 'lucide-react'
+import { Check, Link2 } from 'lucide-react'
+import { siFacebook, siTelegram, siWhatsapp, siX, type SimpleIcon } from 'simple-icons'
 
 type ShareBarProps = { url: string; title: string }
+
+function BrandIcon({ icon, size = 16 }: { icon: SimpleIcon; size?: number }) {
+  return (
+    <svg role="img" viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true">
+      <path d={icon.path} />
+    </svg>
+  )
+}
 
 export function ShareBar({ url, title }: ShareBarProps) {
   const [copied, setCopied] = useState(false)
   const text = encodeURIComponent(title)
   const link = encodeURIComponent(url)
   const targets = [
-    { label: 'WhatsApp', href: `https://wa.me/?text=${text}%20${link}` },
-    { label: 'X', href: `https://x.com/intent/post?text=${text}&url=${link}` },
-    { label: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${link}` },
-    { label: 'Telegram', href: `https://t.me/share/url?url=${link}&text=${text}` },
+    { label: 'WhatsApp', icon: siWhatsapp, color: `#${siWhatsapp.hex}`, href: `https://wa.me/?text=${text}%20${link}` },
+    { label: 'X', icon: siX, color: '#000000', href: `https://x.com/intent/post?text=${text}&url=${link}` },
+    { label: 'Facebook', icon: siFacebook, color: `#${siFacebook.hex}`, href: `https://www.facebook.com/sharer/sharer.php?u=${link}` },
+    { label: 'Telegram', icon: siTelegram, color: `#${siTelegram.hex}`, href: `https://t.me/share/url?url=${link}&text=${text}` },
   ]
 
   async function nativeShareOrCopy() {
@@ -34,12 +43,23 @@ export function ShareBar({ url, title }: ShareBarProps) {
     <div className="share-bar" aria-label="Share this story">
       <span className="share-label">SHARE</span>
       {targets.map((target) => (
-        <a key={target.label} className="share-chip" href={target.href} target="_blank" rel="noopener noreferrer">{target.label}</a>
+        <a
+          key={target.label}
+          className="share-chip share-brand"
+          href={target.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Share on ${target.label}`}
+          title={`Share on ${target.label}`}
+          style={{ '--brand': target.color } as React.CSSProperties}
+        >
+          <BrandIcon icon={target.icon} />
+          <span>{target.label}</span>
+        </a>
       ))}
       <button className="share-chip" type="button" onClick={nativeShareOrCopy}>
-        {copied ? <><Check size={13} /> Copied</> : <><Link2 size={13} /> Copy link</>}
+        {copied ? <><Check size={14} /> Copied</> : <><Link2 size={14} /> Copy link</>}
       </button>
-      <span className="share-hint"><Send size={12} /> Know someone who&apos;d love this?</span>
     </div>
   )
 }

@@ -1,75 +1,171 @@
+<div align="center">
+
+<img src="app/icon.svg" alt="Afterhours logo" width="96" height="96" />
+
 # Afterhours
 
-An independent culture journal for **movies, music, sport, entertainment and art**. It combines hand-written stories with live data that refreshes on its own: scores, charts, trending films, a daily art gallery and news.
+### Live scores, trending films, today's charts & a new art gallery every day.
 
-Built with Next.js 16 (App Router), React 19 and Tailwind CSS 4. Ready to deploy on Vercel.
+An independent culture journal for **movies · music · sport · entertainment · art**.<br/>
+Hand-written stories, plus live data that keeps itself up to date.
 
-## What's on the site
+<p>
+  <a href="https://nextjs.org"><img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" /></a>
+  <a href="https://react.dev"><img alt="React 19" src="https://img.shields.io/badge/React-19-149ECA?style=for-the-badge&logo=react&logoColor=white" /></a>
+  <a href="https://tailwindcss.com"><img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" /></a>
+  <a href="https://www.typescriptlang.org"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white" /></a>
+  <a href="https://vercel.com"><img alt="Deploy on Vercel" src="https://img.shields.io/badge/Deploy-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" /></a>
+</p>
 
-| Section | Live data | Source |
-| --- | --- | --- |
-| **Sport** | Live scores & fixtures (Premier League, LaLiga, Serie A, Champions League, NFL, NBA, NHL, College Football), Premier League table, transfer & trade market, headlines | ESPN public API |
-| **Movies** | Trending films chart, upcoming releases*, industry news | iTunes charts, TMDB*, Variety, The Hollywood Reporter |
-| **Music** | Most-played songs & albums today, music news | Apple Music charts, Billboard, Pitchfork |
-| **Art** | A new 8-painting gallery every day (CC0), art-world news | Cleveland Museum of Art Open Access, ARTnews, The Art Newspaper |
-| **Entertainment** | TV, streaming & showbiz news, trending films | Variety, The Hollywood Reporter, Billboard |
+<a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmanziosee%2FAfterhours&env=TMDB_API_KEY,DATABASE_URL,NEXT_PUBLIC_SITE_URL&envDescription=All%20optional%20%E2%80%94%20see%20README">
+  <img src="https://vercel.com/button" alt="Deploy with Vercel" />
+</a>
 
-\* "Coming soon to cinemas" appears only when `TMDB_API_KEY` is set.
+<br/><br/>
 
-Pages use incremental static regeneration. Scores refresh every minute and keep updating in the browser while games are live; other sections refresh every 5–60 minutes. If a source is down, its section shows a friendly message instead of breaking the page.
+<img src="docs/home.png" alt="Afterhours home page" width="100%" />
 
-## Getting started
+</div>
+
+---
+
+## ✨ What's inside
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>⚽ Sport — <i>Match centre</i></h3>
+      Live scores & fixtures for the <b>Premier League, LaLiga, Serie A, Champions League, NFL, NBA, NHL</b> and <b>College Football</b>. Scores refresh in the browser while games are live. Also includes the Premier League table, a <b>transfer & trade market</b> feed and the latest headlines.
+    </td>
+    <td width="50%"><img src="docs/sport.png" alt="Live scores" /></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/movies.png" alt="Trending movies" /></td>
+    <td width="50%" valign="top">
+      <h3>🎬 Movies — <i>What everyone's watching</i></h3>
+      The <b>trending films chart</b>, upcoming cinema releases and industry news on box office, casting, trailers and release dates.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🎧 Music — <i>Most played</i></h3>
+      Today's <b>top songs and albums</b>, updated daily, with artwork and links to listen. Plus fresh music news.
+    </td>
+    <td width="50%"><img src="docs/music.png" alt="Music charts" /></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/art.png" alt="Daily art gallery" /></td>
+    <td width="50%" valign="top">
+      <h3>🖼️ Art — <i>Eight paintings, one day only</i></h3>
+      A <b>new gallery of masterpieces every day</b>, shown in frames on a dark gallery wall, alongside art-world news on exhibitions, auctions and discoveries.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>📖 Stories — <i>written with care</i></h3>
+      Long-form pieces written in markdown, with a reading-progress bar, one-tap sharing to <b>WhatsApp, X, Facebook & Telegram</b>, related stories and a newsletter signup.
+    </td>
+    <td width="50%"><img src="docs/story.png" alt="Story page" /></td>
+  </tr>
+</table>
+
+## 📡 Live data sources
+
+| Section | What you see | Source | Refreshes |
+| :-- | :-- | :-- | :-- |
+| ⚽ Sport | Scores, fixtures, table, transfers & trades, headlines | ESPN | every 1 min |
+| 🎬 Movies | Trending chart · Coming soon* · News | iTunes · TMDB* · Variety · The Hollywood Reporter | 15–60 min |
+| 🎧 Music | Most-played songs & albums · News | Apple Music · Billboard · Pitchfork | 15–60 min |
+| 🖼️ Art | Daily gallery (CC0) · News | Cleveland Museum of Art · ARTnews · The Art Newspaper | daily / 15 min |
+| 🍿 Entertainment | TV, streaming & showbiz news | Variety · The Hollywood Reporter · Billboard | 15 min |
+
+<sub>* "Coming soon to cinemas" appears once a free `TMDB_API_KEY` is set. If a source is ever unavailable, only that section shows a short message; the rest of the site keeps working.</sub>
+
+## 🚀 Quick start
 
 ```bash
+git clone https://github.com/manziosee/Afterhours.git
+cd Afterhours
 pnpm install
-pnpm dev        # http://localhost:3000
+pnpm dev            # → http://localhost:3000
+```
+
+Production build:
+
+```bash
 pnpm build && pnpm start
 ```
 
-## Environment variables
+## 🔐 Environment variables
 
-Copy `.env.example` to `.env.local`. Every variable is optional.
+All optional. Copy `.env.example` to `.env.local`:
 
-| Variable | Purpose |
-| --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Your public domain, e.g. `https://afterhours.example`. Used for the sitemap, canonical URLs, RSS and share images. On Vercel the production domain is detected automatically. |
-| `TMDB_API_KEY` | Free key from [themoviedb.org](https://www.themoviedb.org/settings/api) (v3 key or v4 read token). Turns on the "Coming soon" movie rail. |
-| `DATABASE_URL` | Postgres connection string for newsletter signups (table: `newsletter_subscribers`, see `lib/db/schema.ts`). |
+| Variable | What it does |
+| :-- | :-- |
+| `NEXT_PUBLIC_SITE_URL` | Your public domain, used for the sitemap, canonical links and share images. Detected automatically on Vercel. |
+| `TMDB_API_KEY` | Free key from [themoviedb.org](https://www.themoviedb.org/settings/api). Turns on **Coming soon to cinemas**. |
+| `DATABASE_URL` | Postgres connection string for newsletter signups (`newsletter_subscribers` table). |
 
-## Writing stories
+## ✍️ Publishing a story
 
-Stories are markdown files in `content/stories/`. The file name becomes the URL (`/stories/<file-name>`).
+Add a markdown file to `content/stories/`. The file name becomes the URL.
 
 ```md
 ---
 title: The ninety minutes we share
-description: One-line summary used on cards and in search results.
+description: Why watching football together turns a match into a ritual.
 date: '2026-12-21'
-status: published        # or draft
-category: Sport          # Movies | Music | Sport | Entertainment | Art | Culture
+status: published          # or draft
+category: Sport            # Movies · Music · Sport · Entertainment · Art · Culture
 format: READ / 6 MIN
-weeklyPick: true         # shows in "Tonight's picks" on the home page
+weeklyPick: true           # appears in "Tonight's picks"
 image: https://images.unsplash.com/...
-tags:
-  - football
+tags: [football, watch parties]
 ---
 
-Story body in markdown…
+Your story in markdown…
 ```
 
-## SEO & sharing
+## 🔎 Built for discovery
 
-- `sitemap.xml`, `robots.txt`, `feed.xml` (RSS) and a web manifest
-- A share image for every story and for the home page, generated with `next/og`
-- Structured data for Google (Article, Breadcrumb, CollectionPage, WebSite)
-- One page per category, with share buttons for WhatsApp, X, Facebook and Telegram
+- 🗺️ Automatic **sitemap**, robots rules and a **web manifest**
+- 🖼️ A **share image** generated for every story and page
 
-## Deploying to Vercel
+  <img src="docs/social-card.png" alt="Generated social card" width="420" />
 
-1. Import the repository in Vercel (framework preset: **Next.js**).
+- 🧠 Structured data for Google (Article, Breadcrumb, CollectionPage, WebSite)
+- 🧭 A page for every category, canonical URLs and internal links between stories
+- 📱 Mobile-first layout with a working menu, saved stories and lazy-loaded images
+
+## 🗂️ Project structure
+
+```text
+app/
+  page.tsx                 Home: hero, "Right now", scenes, picks, stories
+  category/[slug]/         Category pages with their live sections
+  stories/[slug]/          Story pages + share images
+  api/scores/              Live scores endpoint used for in-browser refresh
+  icon.svg · apple-icon    App icons
+components/
+  live/                    Scoreboard, news, posters, charts, gallery
+  home/ · story/           Page sections, share bar, reading progress
+content/stories/           Markdown stories
+lib/
+  live/                    Data fetchers (sports, movies, music, art, RSS)
+  content.ts · site.ts     Markdown loader, categories & site config
+```
+
+## ▲ Deploying to Vercel
+
+1. Click **Deploy with Vercel** above, or import the repo at [vercel.com/new](https://vercel.com/new). Next.js is detected automatically.
 2. Optionally add `TMDB_API_KEY`, `DATABASE_URL` and `NEXT_PUBLIC_SITE_URL`.
-3. Deploy, then submit `https://<your-domain>/sitemap.xml` in Google Search Console.
+3. Once it's live, submit `https://<your-domain>/sitemap.xml` in **Google Search Console**.
 
-## Credits
+## 🙏 Credits
 
-Live data comes from ESPN, Apple / iTunes, TMDB, Variety, The Hollywood Reporter, Billboard, Pitchfork, ARTnews, The Art Newspaper and the Cleveland Museum of Art Open Access program (CC0). Headlines link back to their original publishers.
+Live data from **ESPN**, **Apple / iTunes**, **TMDB**, **Variety**, **The Hollywood Reporter**, **Billboard**, **Pitchfork**, **ARTnews**, **The Art Newspaper** and the **Cleveland Museum of Art Open Access** program (CC0). Every headline links back to its original publisher. Brand icons from [Simple Icons](https://simpleicons.org).
+
+<div align="center">
+<br/>
+<sub>Made for the culture curious · Open late by design 🌙</sub>
+</div>

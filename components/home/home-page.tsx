@@ -55,7 +55,7 @@ export function HomePage({ stories, rightNow }: { stories: StorySummary[]; right
       <section className="newsletter" id="newsletter"><div><span className="section-kicker">A NOTE FROM US TO YOU</span><h2>Good things,<br /><em>weekly.</em></h2><p>One email a week: what to watch, hear, play and go to. Free, and easy to leave.</p></div><NewsletterForm /></section>
       <footer className="site-footer">
         <Link className="footer-brand" href="/">AFTERHOURS<span>.</span></Link>
-        <nav className="footer-nav" aria-label="Footer">{CATEGORIES.map((category) => <Link key={category} href={categoryHref(category)}>{category.toUpperCase()}</Link>)}<a href="/feed.xml">RSS</a></nav>
+        <nav className="footer-nav" aria-label="Footer">{CATEGORIES.map((category) => <Link key={category} href={categoryHref(category)}>{category.toUpperCase()}</Link>)}</nav>
         <span>© 2026 AFTERHOURS STUDIO</span>
         <a href="#top">BACK TO TOP ↑</a>
       </footer>

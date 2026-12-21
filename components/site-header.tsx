@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Menu, MoonStar, Rss, X } from 'lucide-react'
+import { Menu, MoonStar, X } from 'lucide-react'
 import { CATEGORIES, categoryHref, categoryMeta, type Category } from '@/lib/site'
 
 export function SiteHeader({ active }: { active?: Category }) {
@@ -19,7 +19,6 @@ export function SiteHeader({ active }: { active?: Category }) {
         ))}
       </nav>
       <div className="header-actions">
-        <a className="saved-link" href="/feed.xml" aria-label="RSS feed"><Rss size={15} /></a>
         <Link className="header-cta" href="/#newsletter">Join the edit</Link>
         <button type="button" className="icon-button menu-trigger" aria-expanded={open} aria-controls="main-nav" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((value) => !value)}>{open ? <X size={20} /> : <Menu size={20} />}</button>
       </div>

@@ -54,7 +54,11 @@ export function UfcCard({ card }: { card: FightCard }) {
       )}
       <ul className="fight-list">
         {rest.slice(0, 5).map((fight, index) => (
-          <li key={index}><span className={fight.red.winner ? 'is-winner' : ''}>{fight.red.name}</span><small>vs</small><span className={fight.blue.winner ? 'is-winner' : ''}>{fight.blue.name}</span></li>
+          <li key={index}>
+            <span className={fight.red.winner ? 'is-winner' : ''}>{fight.red.headshot && <img src={fight.red.headshot} alt="" width={28} height={28} loading="lazy" />}{fight.red.name}</span>
+            <small>vs</small>
+            <span className={fight.blue.winner ? 'is-winner' : ''}>{fight.blue.name}{fight.blue.headshot && <img src={fight.blue.headshot} alt="" width={28} height={28} loading="lazy" />}</span>
+          </li>
         ))}
       </ul>
       {card.link && <a className="event-link" href={card.link} target="_blank" rel="noopener noreferrer">Full card <ArrowUpRight size={13} /></a>}

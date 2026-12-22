@@ -388,3 +388,8 @@
 .flag { border-radius: 3px; object-fit: cover; box-shadow: 0 0 0 1px #0002; }
 .flag-big { width: clamp(44px, 6vw, 80px); height: auto; vertical-align: middle; border-radius: 8px; margin-right: 6px; }
 .quick-links { grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); }
+.fight-list li { align-items: center; }
+.fight-list li span { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.fight-list li span:last-child { justify-content: flex-end; }
+.fight-list img { width: 28px; height: 28px; flex: 0 0 28px; border-radius: 50%; object-fit: cover; object-position: top; background: var(--secondary); }
+.fighter img { width: 84px; height: 84px; background: linear-gradient(160deg, var(--secondary), color-mix(in srgb, var(--accent) 18%, var(--secondary))); }

@@ -2,8 +2,8 @@ import { fetchJson } from './fetch'
 
 const BASE = 'https://site.api.espn.com/apis/site/v2/sports'
 
-type Athlete = { displayName: string; shortName?: string; flag?: { href?: string; alt?: string }; headshot?: { href?: string } }
-type Competitor = { order?: number; winner?: boolean; athlete?: Athlete; team?: { displayName?: string }; records?: Array<{ summary?: string }>; score?: string }
+type Athlete = { id?: string; displayName: string; shortName?: string; flag?: { href?: string; alt?: string }; headshot?: { href?: string } }
+type Competitor = { id?: string; order?: number; winner?: boolean; athlete?: Athlete; team?: { displayName?: string }; records?: Array<{ summary?: string }>; score?: string }
 type Competition = { date: string; type?: { abbreviation?: string; text?: string }; status?: { type: { state: 'pre' | 'in' | 'post'; shortDetail?: string; detail?: string } }; competitors?: Competitor[]; notes?: Array<{ text?: string }>; venue?: { fullName?: string } }
 type EspnEvent = { id: string; name: string; shortName?: string; date: string; endDate?: string; status?: { type: { state: 'pre' | 'in' | 'post'; detail?: string } }; circuit?: { fullName?: string; address?: { city?: string; country?: string } }; venue?: { fullName?: string }; competitions?: Competition[]; groupings?: Array<{ grouping?: { displayName?: string }; competitions?: Competition[] }>; links?: Array<{ href: string }> }
 
@@ -47,7 +47,8 @@ export async function getUfcCard(): Promise<FightCard | null> {
     name: competitor?.athlete?.displayName ?? 'TBA',
     record: competitor?.records?.[0]?.summary,
     flag: competitor?.athlete?.flag?.href,
-    headshot: competitor?.athlete?.headshot?.href,
+    // The scoreboard omits photos, but ESPN serves every fighter's headshot at a fixed URL.
+    headshot: competitor?.athlete?.headshot?.href ?? ((competitor?.id ?? competitor?.athlete?.id) ? `https://a.espncdn.com/combiner/i?img=/i/headshots/mma/players/full/${competitor?.id ?? competitor?.athlete?.id}.png&w=200&h=146` : undefined),
     winner: competitor?.winner,
   })
   const fights = [...(event.competitions ?? [])].reverse().map((bout) => ({

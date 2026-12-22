@@ -4,7 +4,7 @@ import { SearchBox } from '@/components/search/search-box'
 
 export const metadata: Metadata = {
   title: 'Search',
-  description: 'Search Afterhours for teams, leagues, films, artists and stories.',
+  description: 'Search anyone or anything: people, teams, films, artists and the latest news from around the web.',
   alternates: { canonical: '/search' },
   robots: { index: false, follow: true },
 }

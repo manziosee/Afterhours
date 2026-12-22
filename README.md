@@ -69,6 +69,13 @@ Hand-written stories, plus live data that keeps itself up to date.
   </tr>
   <tr>
     <td width="50%" valign="top">
+      <h3>💰 Money — <i>Follow the money</i></h3>
+      How the markets moved today: the <b>S&amp;P 500, Dow, Nasdaq, FTSE, DAX and Nikkei</b>, <b>big tech stocks</b>, <b>gold, oil and coffee</b>, the <b>top 12 cryptocurrencies</b> with 7-day charts, the <b>crypto Fear &amp; Greed index</b>, the most-searched coins, and a <b>currency converter</b> for the Rwandan franc, shillings, naira, rand, euro and more.
+    </td>
+    <td width="50%"><img src="docs/money.png" alt="Money hub" /></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
       <h3>📖 Stories — <i>written with care</i></h3>
       Long-form pieces written in markdown, with a reading-progress bar, one-tap sharing to <b>WhatsApp, X, Facebook & Telegram</b>, related stories and a newsletter signup.
     </td>
@@ -83,21 +90,26 @@ Hand-written stories, plus live data that keeps itself up to date.
 | `/sport/[league]` | One page per league (Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, Champions League, NFL, NBA, NHL, MLB, NCAA): scores, the table, every team, news |
 | `/sport/[league]/team/[team]` | Team pages: next match, fixtures, results, form guide, news and a **Follow** button |
 | `/sport/[league]/match/[id]` | Match centre: live score (auto-refreshing), timeline of goals and cards, team stats, lineups, top performers, report, and a **score share image** |
-| Sport hub | **My teams** (followed teams, saved in the browser) plus **F1, UFC and ATP/WTA tennis** |
+| Sport hub | **My teams** (followed teams, saved in the browser), **F1, UFC, ATP/WTA tennis and golf** (PGA Tour, LPGA, DP World Tour), and **Around the world**: cricket, rugby, volleyball, field hockey and table tennis |
 | `/movies/[id]` | Film pages: synopsis, **trailer**, rating, runtime, Apple TV price; with `TMDB_API_KEY`, also **where to stream**, cast and score |
 | `/box-office` · `/box-office/[week]` | This weekend's top 10 and **every weekend of the year**, each with its own share image |
 | `/music/artist/[id]` | Artist pages: top songs with **30-second previews**, and their albums |
 | `/charts/[country]` | Apple Music top 25 for **Rwanda, Kenya, Uganda, Tanzania, Nigeria, Ghana, South Africa, UK, France, Germany, US** |
 | `/play` | **Poster Reveal**, a daily movie game: guess the film from a blurred poster, keep a streak, share your score |
 | `/this-week` · `/year/[year]` | The week in one page, and a **year in review** (top films, record weekends, most-read stories by month) |
-| `/search` | Search across teams, leagues, films, artists, stories and pages |
+| `/search` | **Search anyone or anything**: a top-result profile, the latest news from across the web, everyone else with that name (search "Drake" and get the rapper, the quarterback, the explorer…), plus matching teams, films, artists and stories |
+| `/topic/[name]` | A page for any person or topic: profile, photo, live headlines, related pages and namesakes |
+| `/category/money` | Stocks, crypto, commodities, exchange rates and business news |
 | Everywhere | **Dark mode** toggle, **installable app** (offline-ready), song previews on every chart |
 
 ## 📡 Live data sources
 
 | Section | What you see | Source | Refreshes |
 | :-- | :-- | :-- | :-- |
-| ⚽ Sport | Scores, match centres, team pages, full standings, AP/CFP rankings, F1, UFC, tennis, transfers & trades | ESPN | every 1 min |
+| ⚽ Sport | Scores, match centres, team pages, full standings, AP/CFP rankings, F1, UFC, tennis, golf, cricket, rugby, transfers & trades | ESPN | every 1 min |
+| 🌍 World sports | Volleyball, field hockey and table tennis results · headlines for each sport | TheSportsDB · ESPN · Google News | 15 min |
+| 💰 Money | Indices, stocks & commodities · Crypto prices & Fear & Greed · Trending coins · Exchange rates · Business & crypto news | Yahoo Finance · CoinGecko · Alternative.me · ExchangeRate-API · CNBC · MarketWatch · BBC · Cointelegraph · Decrypt | 10–60 min |
+| 🔎 Search | Profiles and namesakes · Latest news on any topic | Wikipedia · Google News | 10–15 min |
 | 🎬 Movies | Weekend box office & archive · Film pages with trailers · Trending chart · Top TV · Coming soon* · Where to watch* · News | Box Office Mojo · iTunes · TMDB* · Variety · The Hollywood Reporter | 15–60 min |
 | 🎧 Music | Most-played songs & albums in 11 countries · Song previews · Artist pages · Top music videos · News | Apple Music · iTunes · Billboard · Pitchfork | 15–60 min |
 | 🖼️ Art | Daily gallery & collections (CC0) · Picture of the day · Artists born today · Art & design news | Cleveland Museum of Art · Wikimedia · Wikipedia · ARTnews · The Art Newspaper · The Guardian · Dezeen | daily / 15 min |
@@ -141,7 +153,7 @@ title: The ninety minutes we share
 description: Why watching football together turns a match into a ritual.
 date: '2026-12-21'
 status: published          # or draft
-category: Sport            # Movies · Music · Sport · Entertainment · Art · Culture
+category: Sport            # Movies · Music · Sport · Entertainment · Art · Culture · Money
 format: READ / 6 MIN
 weeklyPick: true           # appears in "Tonight's picks"
 image: https://images.unsplash.com/...
@@ -197,7 +209,7 @@ lib/
 
 ## 🙏 Credits
 
-Live data from **ESPN**, **Box Office Mojo**, **Apple / iTunes**, **TMDB**, **Variety**, **The Hollywood Reporter**, **Billboard**, **Pitchfork**, **ARTnews**, **The Art Newspaper**, **The Guardian**, **NPR**, **Dezeen**, **Wikipedia / Wikimedia Commons**, **Google Trends**, **Steam** and the **Cleveland Museum of Art Open Access** program (CC0). Every headline links back to its original publisher. Brand icons from [Simple Icons](https://simpleicons.org).
+Live data from **ESPN**, **Box Office Mojo**, **Apple / iTunes**, **TMDB**, **Variety**, **The Hollywood Reporter**, **Billboard**, **Pitchfork**, **ARTnews**, **The Art Newspaper**, **The Guardian**, **NPR**, **Dezeen**, **Wikipedia / Wikimedia Commons**, **Google Trends**, **Google News**, **Steam**, **TheSportsDB**, **Yahoo Finance**, **CoinGecko**, **Alternative.me**, **ExchangeRate-API**, **CNBC**, **MarketWatch**, **BBC**, **Cointelegraph**, **Decrypt** and the **Cleveland Museum of Art Open Access** program (CC0). Every headline links back to its original publisher. Brand icons from [Simple Icons](https://simpleicons.org).
 
 <div align="center">
 <br/>

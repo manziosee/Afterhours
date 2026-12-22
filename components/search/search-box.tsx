@@ -2,16 +2,19 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { ArrowUpRight, Search } from 'lucide-react'
-import type { SearchHit } from '@/lib/search'
+import { ArrowUpRight, Newspaper, Search } from 'lucide-react'
+import type { SearchHit, SearchResponse } from '@/lib/search'
+import { When } from '@/components/live/when'
 
 const ORDER: SearchHit['type'][] = ['Team', 'League', 'Movie', 'Artist', 'Story', 'Page']
-const LABEL: Record<SearchHit['type'], string> = { Team: 'Teams', League: 'Leagues', Movie: 'Films', Artist: 'Artists', Story: 'Stories', Page: 'Pages' }
-const SUGGESTIONS = ['Arsenal', 'Lakers', 'Avengers', 'Taylor Swift', 'Rwanda', 'Box office', 'Real Madrid', 'Burna Boy']
+const LABEL: Record<SearchHit['type'], string> = { Team: 'Teams', League: 'Leagues', Movie: 'Films', Artist: 'Music artists', Story: 'Stories', Page: 'Pages' }
+const SUGGESTIONS = ['Drake', 'Kevin Durant', 'Arsenal', 'Bitcoin', 'Avengers', 'Taylor Swift', 'Rwanda', 'Burna Boy', 'Cricket']
+
+const empty: SearchResponse = { query: '', results: [], topics: [], news: [] }
 
 export function SearchBox({ initial = '' }: { initial?: string }) {
   const [query, setQuery] = useState(initial)
-  const [results, setResults] = useState<SearchHit[]>([])
+  const [data, setData] = useState<SearchResponse>(empty)
   const [loading, setLoading] = useState(false)
   const input = useRef<HTMLInputElement>(null)
 
@@ -22,50 +25,99 @@ export function SearchBox({ initial = '' }: { initial?: string }) {
     const url = new URL(window.location.href)
     if (term) url.searchParams.set('q', term); else url.searchParams.delete('q')
     window.history.replaceState(null, '', url)
-    if (term.length < 2) { setResults([]); return }
+    if (term.length < 2) { setData(empty); setLoading(false); return }
     setLoading(true)
     const controller = new AbortController()
     const timer = setTimeout(() => {
       fetch(`/api/search?q=${encodeURIComponent(term)}`, { signal: controller.signal })
         .then((response) => response.json())
-        .then((data) => setResults(data.results ?? []))
+        .then((json: SearchResponse) => setData({ ...empty, ...json }))
         .catch(() => {})
-        .finally(() => setLoading(false))
-    }, 220)
+        .finally(() => { if (!controller.signal.aborted) setLoading(false) })
+    }, 260)
     return () => { clearTimeout(timer); controller.abort() }
   }, [query])
 
+  const { results, knowledge, topics, news } = data
   const groups = ORDER.map((type) => ({ type, hits: results.filter((hit) => hit.type === type) })).filter((group) => group.hits.length)
+  const nothing = !results.length && !knowledge && !topics.length && !news.length
 
   return (
     <div className="search-box">
       <label className="search-field">
         <Search size={22} />
-        <input ref={input} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search teams, films, artists, stories…" aria-label="Search Afterhours" type="search" autoComplete="off" />
+        <input ref={input} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search anyone or anything — people, teams, films, artists, news…" aria-label="Search" type="search" autoComplete="off" />
         {loading && <span className="search-spinner" aria-hidden="true" />}
       </label>
       {query.trim().length < 2 ? (
         <div className="search-suggestions"><span>Try</span>{SUGGESTIONS.map((suggestion) => <button key={suggestion} type="button" onClick={() => setQuery(suggestion)}>{suggestion}</button>)}</div>
-      ) : !loading && results.length === 0 ? (
-        <p className="live-empty">Nothing found for “{query}”. Try a team, a film or an artist.</p>
+      ) : !loading && nothing ? (
+        <p className="live-empty">Nothing found for “{query}”. Try another spelling or a shorter name.</p>
       ) : (
-        <div className="search-results">
-          {groups.map((group) => (
-            <div key={group.type} className="search-group">
-              <h2>{LABEL[group.type]}</h2>
+        <div className="search-global">
+          {knowledge && (
+            <Link href={knowledge.href} className="knowledge-card">
+              {knowledge.image && <img src={knowledge.image} alt="" loading="lazy" />}
+              <div>
+                <span className="section-kicker">TOP RESULT</span>
+                <h2>{knowledge.title}</h2>
+                {knowledge.description && <p className="knowledge-desc">{knowledge.description}</p>}
+                {knowledge.extract && <p>{knowledge.extract}</p>}
+                <span className="knowledge-more">Profile & latest news <ArrowUpRight size={14} /></span>
+              </div>
+            </Link>
+          )}
+
+          {news.length > 0 && (
+            <div className="search-group search-news">
+              <h2><Newspaper size={14} /> Latest news on “{data.query}”</h2>
               <ul>
-                {group.hits.map((hit) => (
-                  <li key={hit.href}>
-                    <Link href={hit.href}>
-                      {hit.image ? <img src={hit.image} alt="" width={40} height={40} loading="lazy" className={group.type === 'Team' ? 'is-logo' : ''} /> : <span className="search-initial">{hit.title.slice(0, 1)}</span>}
-                      <span><strong>{hit.title}</strong>{hit.subtitle && <small>{hit.subtitle}</small>}</span>
+                {news.map((item) => (
+                  <li key={item.link}>
+                    <a href={item.link} target="_blank" rel="noopener noreferrer">
+                      <span><strong>{item.title}</strong><small>{item.source} · <When iso={item.date} /></small></span>
                       <ArrowUpRight size={14} />
-                    </Link>
+                    </a>
                   </li>
                 ))}
               </ul>
             </div>
-          ))}
+          )}
+
+          {topics.length > 0 && (
+            <div className="search-group">
+              <h2>More people & things called “{data.query}”</h2>
+              <div className="topic-grid">
+                {topics.map((topic) => (
+                  <Link key={topic.title} href={topic.href} className="topic-card">
+                    {topic.image ? <img src={topic.image} alt="" loading="lazy" /> : <span className="search-initial">{topic.title.slice(0, 1)}</span>}
+                    <span><strong>{topic.title}</strong>{topic.description && <small>{topic.description}</small>}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {groups.length > 0 && (
+            <div className="search-results">
+              {groups.map((group) => (
+                <div key={group.type} className="search-group">
+                  <h2>On Afterhours · {LABEL[group.type]}</h2>
+                  <ul>
+                    {group.hits.map((hit) => (
+                      <li key={hit.href}>
+                        <Link href={hit.href}>
+                          {hit.image ? <img src={hit.image} alt="" width={40} height={40} loading="lazy" className={group.type === 'Team' ? 'is-logo' : ''} /> : <span className="search-initial">{hit.title.slice(0, 1)}</span>}
+                          <span><strong>{hit.title}</strong>{hit.subtitle && <small>{hit.subtitle}</small>}</span>
+                          <ArrowUpRight size={14} />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>

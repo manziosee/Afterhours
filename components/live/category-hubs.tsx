@@ -6,11 +6,15 @@ import Link from 'next/link'
 import { getFormulaOne, getTennis, getUfcCard } from '@/lib/live/events'
 import { LEAGUE_ORDER, LEAGUES, leagueHref, type LeagueKey } from '@/lib/live/leagues'
 import { getAllScoreboards, getSportNews } from '@/lib/live/sports'
-import { FormulaOneCard, TennisCard, UfcCard } from '@/components/sport/more-sports'
+import { FormulaOneCard, GolfCard, TennisCard, UfcCard, WorldSportCard } from '@/components/sport/more-sports'
+import { getGolf, getWorldSports } from '@/lib/live/world-sports'
 import { MyTeams } from '@/components/sport/my-teams'
 import { CountrySwitch } from '@/components/music/country-switch'
 import { getAllStandings } from '@/lib/live/standings'
 import type { Category } from '@/lib/site'
+import { getCrypto, getCryptoNews, getExchangeRates, getMarketMood, getMarketNews, getQuotes, getTrendingCoins } from '@/lib/live/markets'
+import { CryptoTable, MoodGauge, QuoteGrid, TrendingCoins } from '@/components/money/market-blocks'
+import { CurrencyConverter } from '@/components/money/currency-converter'
 import { ArtGallery, ChartList, HubHeading, NewsGrid, PosterRail } from './blocks'
 import { BoxOfficeTable, MediaTable, moviesToRows } from './data-tables'
 import { Scoreboard } from './scoreboard'
@@ -19,7 +23,7 @@ import { CollectionTabs } from './collection-tabs'
 import { GamesTable, HistoryList, MostReadTable, PictureOfTheDay, TrendingSearches, WikiNews } from './culture-blocks'
 
 async function SportHub() {
-  const [boards, standings, news, f1, ufc, tennis] = await Promise.all([getAllScoreboards(), getAllStandings(), getSportNews(), getFormulaOne(), getUfcCard(), getTennis()])
+  const [boards, standings, news, f1, ufc, tennis, golf, world] = await Promise.all([getAllScoreboards(), getAllStandings(), getSportNews(), getFormulaOne(), getUfcCard(), getTennis(), getGolf(), getWorldSports()])
   const standingsLinks = Object.fromEntries(LEAGUE_ORDER.filter((key) => LEAGUES[key].standings).map((key) => [LEAGUES[key].standings, key])) as Record<string, LeagueKey>
   return (
     <>
@@ -31,16 +35,23 @@ async function SportHub() {
           {LEAGUE_ORDER.map((key) => <Link key={key} href={leagueHref(key)}><b>{LEAGUES[key].label}</b><span>{LEAGUES[key].sport}</span></Link>)}
         </nav>
       </section>
-      {(f1 || ufc || tennis.length > 0) && (
+      {(f1 || ufc || tennis.length > 0 || golf.length > 0) && (
         <section className="hub section-wrap" id="more-sports">
-          <HubHeading kicker="F1 · UFC · TENNIS" title="Beyond the" emphasis="leagues" note="The latest Grand Prix, the next fight card and the tennis tours." />
+          <HubHeading kicker="F1 · UFC · TENNIS · GOLF" title="Beyond the" emphasis="leagues" note="The latest Grand Prix, the next fight card, the tennis tours and golf leaderboards." />
           <div className="event-grid">
             {f1 && <FormulaOneCard race={f1} />}
             {ufc && <UfcCard card={ufc} />}
             {tennis.map((event) => <TennisCard key={event.tour} event={event} />)}
+            {golf.map((event) => <GolfCard key={event.tour} event={event} />)}
           </div>
         </section>
       )}
+      <section className="hub section-wrap" id="world-sports">
+        <HubHeading kicker="CRICKET · RUGBY · VOLLEYBALL · FIELD HOCKEY · TABLE TENNIS" title="Around the" emphasis="world" note="Live scores and results from every continent, with the latest headlines when there are no games on." />
+        <div className="event-grid world-grid">
+          {world.map((sport) => <WorldSportCard key={sport.key} sport={sport} />)}
+        </div>
+      </section>
       <section className="hub section-wrap" id="standings">
         <HubHeading kicker="FULL STANDINGS & RANKINGS" title="League" emphasis="tables" note="Every club, every conference — tap a team for its fixtures, results and news." />
         <Standings tables={standings} linkLeague={standingsLinks} />
@@ -201,6 +212,45 @@ async function CultureHub() {
   )
 }
 
+async function MoneyHub() {
+  const [quotes, coins, trending, mood, fx, news, cryptoNews] = await Promise.all([getQuotes(), getCrypto(12), getTrendingCoins(7), getMarketMood(), getExchangeRates(), getMarketNews(9), getCryptoNews(6)])
+  const groups = (['Indices', 'Stocks', 'Commodities'] as const).map((group) => ({ group, quotes: quotes.filter((quote) => quote.group === group) })).filter((entry) => entry.quotes.length)
+  const titles = { Indices: ['World', 'markets', 'The big stock indices from New York, London, Frankfurt and Tokyo — today’s move and the last month.'], Stocks: ['Big', 'tech', 'The companies everyone talks about, priced live in US dollars.'], Commodities: ['Gold, oil &', 'more', 'What the world pays for gold, silver, oil, gas and coffee.'] } as const
+  return (
+    <>
+      {groups.length === 0 && <section className="hub section-wrap"><p className="live-empty">Market prices are refreshing — check back in a few minutes.</p></section>}
+      {groups.map(({ group, quotes: list }, index) => (
+        <section key={group} className="hub section-wrap" id={group.toLowerCase()}>
+          <HubHeading kicker={index === 0 ? 'MARKETS TODAY' : group.toUpperCase()} title={titles[group][0]} emphasis={titles[group][1]} note={titles[group][2]} />
+          <QuoteGrid quotes={list} />
+        </section>
+      ))}
+      <section className="hub section-wrap" id="crypto">
+        <HubHeading kicker="CRYPTO, LIVE" title="Crypto" emphasis="prices" note="The 12 biggest coins by market value, with 24-hour and 7-day moves." />
+        {coins.length ? <CryptoTable coins={coins} /> : <p className="live-empty">Crypto prices are refreshing — check back in a few minutes.</p>}
+        {(mood || trending.length > 0) && <div className="mood-row">{mood && <MoodGauge mood={mood} />}{trending.length > 0 && <TrendingCoins coins={trending} />}</div>}
+      </section>
+      {fx.rates.length > 0 && (
+        <section className="hub section-wrap" id="currencies">
+          <HubHeading kicker="EXCHANGE RATES" title="Your money," emphasis="converted" note="Today’s rates for the Rwandan franc, Kenyan and Ugandan shillings, naira, rand, euro, pound and more." />
+          <CurrencyConverter rates={fx.rates} updated={fx.updated} />
+        </section>
+      )}
+      <section className="hub section-wrap">
+        <HubHeading kicker="BUSINESS & MARKETS NEWS" title="Behind the" emphasis="numbers" />
+        <NewsGrid items={news} />
+      </section>
+      {cryptoNews.length > 0 && (
+        <section className="hub section-wrap">
+          <HubHeading kicker="CRYPTO NEWS" title="On the" emphasis="blockchain" />
+          <div className="market-columns"><NewsGrid items={cryptoNews} compact /></div>
+        </section>
+      )}
+      <p className="section-wrap money-note">Prices are for information only and can be delayed. Nothing here is financial advice.</p>
+    </>
+  )
+}
+
 export function CategoryHub({ category }: { category: Category }) {
   switch (category) {
     case 'Sport': return <SportHub />
@@ -209,6 +259,7 @@ export function CategoryHub({ category }: { category: Category }) {
     case 'Art': return <ArtHub />
     case 'Entertainment': return <EntertainmentHub />
     case 'Culture': return <CultureHub />
+    case 'Money': return <MoneyHub />
     default: return null
   }
 }

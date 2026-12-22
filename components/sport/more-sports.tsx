@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react'
 import type { FightCard, RaceWeekend, TennisEvent } from '@/lib/live/events'
+import type { GolfEvent, Side, WorldSport } from '@/lib/live/world-sports'
 import { When } from '@/components/live/when'
 
 function StateBadge({ state, date }: { state: string; date: string }) {
@@ -74,6 +75,71 @@ export function TennisCard({ event }: { event: TennisEvent }) {
       <p className="event-place">{event.venue}</p>
       {event.results.length > 0 ? <ul className="tennis-results">{event.results.map((result) => <li key={result}>{result}</li>)}</ul> : <p className="live-empty">Draw and order of play coming soon.</p>}
       {event.link && <a className="event-link" href={event.link} target="_blank" rel="noopener noreferrer">All results <ArrowUpRight size={13} /></a>}
+    </article>
+  )
+}
+
+export function GolfCard({ event }: { event: GolfEvent }) {
+  return (
+    <article className="event-card event-golf">
+      <div className="event-head"><span className="event-sport">⛳ {event.tour}</span><StateBadge state={event.state} date={event.date} /></div>
+      <h3>{event.name}</h3>
+      {event.detail && event.state !== 'pre' && <p className="event-place">{event.detail}</p>}
+      {event.leaders.length > 0 ? (
+        <ol className="event-results">
+          {event.leaders.map((player) => (
+            <li key={player.name} className={player.position <= 3 ? `podium-${player.position}` : ''}>
+              <span className="font-mono">{player.position}</span>
+              {player.flag && <img src={player.flag} alt="" width={20} height={14} loading="lazy" />}
+              <strong>{player.name}</strong>
+              <small className="font-mono golf-score">{player.score}</small>
+            </li>
+          ))}
+        </ol>
+      ) : <p className="live-empty">The field tees off soon.</p>}
+      {event.link && <a className="event-link" href={event.link} target="_blank" rel="noopener noreferrer">Full leaderboard <ArrowUpRight size={13} /></a>}
+    </article>
+  )
+}
+
+function Team({ side }: { side: Side }) {
+  return (
+    <span className={`wm-team ${side.winner ? 'is-winner' : ''}`}>
+      {side.logo ? <img src={side.logo} alt="" width={22} height={22} loading="lazy" /> : <i className="wm-dot">{side.name.slice(0, 1)}</i>}
+      <b>{side.name}</b>
+      {side.score && <em className="font-mono">{side.score}</em>}
+    </span>
+  )
+}
+
+export function WorldSportCard({ sport }: { sport: WorldSport }) {
+  const live = sport.matches.some((match) => match.state === 'in')
+  return (
+    <article className={`event-card world-card world-${sport.key}`}>
+      <div className="event-head"><span className="event-sport">{sport.emoji} {sport.sport.toUpperCase()}</span>{live ? <span className="live-badge"><i />LIVE</span> : sport.matches.length ? <span className="final-badge">{sport.matches.length} GAMES</span> : <span className="pre-badge">HEADLINES</span>}</div>
+      {sport.matches.length > 0 && (
+        <ul className="wm-list">
+          {sport.matches.map((match, index) => {
+            const body = (
+              <>
+                <small className="wm-league">{match.league}{match.state === 'in' ? <span className="wm-live">● LIVE</span> : match.state === 'pre' ? <When iso={match.date} mode="kickoff" /> : null}</small>
+                <Team side={match.home} />
+                <Team side={match.away} />
+                {match.status && match.state !== 'pre' && <small className="wm-status">{match.status}</small>}
+              </>
+            )
+            return <li key={index}>{match.link ? <a href={match.link} target="_blank" rel="noopener noreferrer">{body}</a> : body}</li>
+          })}
+        </ul>
+      )}
+      {sport.news.length > 0 && (
+        <ul className="wm-news">
+          {sport.news.slice(0, sport.matches.length ? 2 : 4).map((item) => (
+            <li key={item.link}><a href={item.link} target="_blank" rel="noopener noreferrer"><strong>{item.title}</strong><small>{item.source} · <When iso={item.date} /></small></a></li>
+          ))}
+        </ul>
+      )}
+      {!sport.matches.length && !sport.news.length && <p className="live-empty">No games today — check back soon.</p>}
     </article>
   )
 }

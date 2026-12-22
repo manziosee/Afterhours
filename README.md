@@ -35,7 +35,7 @@ Hand-written stories, plus live data that keeps itself up to date.
   <tr>
     <td width="50%" valign="top">
       <h3>⚽ Sport — <i>Match centre</i></h3>
-      Live scores & fixtures for the <b>Premier League, LaLiga, Serie A, Champions League, NFL, NBA, NHL</b> and <b>College Football</b>. Scores refresh in the browser while games are live. Also includes the Premier League table, a <b>transfer & trade market</b> feed and the latest headlines.
+      Live scores & fixtures for the <b>Premier League, LaLiga, Serie A, Champions League, NFL, NBA, NHL</b> and <b>NCAA men's & women's basketball and football</b>. Scores refresh in the browser while games are live. Also has <b>full league tables</b> for every league (conferences included), the <b>AP Top 25 / CFP rankings</b>, a <b>transfer & trade market</b> feed and the latest headlines.
     </td>
     <td width="50%"><img src="docs/sport.png" alt="Live scores" /></td>
   </tr>
@@ -43,13 +43,13 @@ Hand-written stories, plus live data that keeps itself up to date.
     <td width="50%"><img src="docs/movies.png" alt="Trending movies" /></td>
     <td width="50%" valign="top">
       <h3>🎬 Movies — <i>What everyone's watching</i></h3>
-      The <b>trending films chart</b>, upcoming cinema releases and industry news on box office, casting, trailers and release dates.
+      This weekend's <b>box office top 10</b> (grosses, theaters, totals), the <b>most-watched films and TV at home</b>, upcoming cinema releases and industry news.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <h3>🎧 Music — <i>Most played</i></h3>
-      Today's <b>top songs and albums</b>, updated daily, with artwork and links to listen. Plus fresh music news.
+      Today's <b>top songs and albums</b>, the <b>most-watched music videos</b>, and fresh music news.
     </td>
     <td width="50%"><img src="docs/music.png" alt="Music charts" /></td>
   </tr>
@@ -73,11 +73,11 @@ Hand-written stories, plus live data that keeps itself up to date.
 
 | Section | What you see | Source | Refreshes |
 | :-- | :-- | :-- | :-- |
-| ⚽ Sport | Scores, fixtures, table, transfers & trades, headlines | ESPN | every 1 min |
-| 🎬 Movies | Trending chart · Coming soon* · News | iTunes · TMDB* · Variety · The Hollywood Reporter | 15–60 min |
-| 🎧 Music | Most-played songs & albums · News | Apple Music · Billboard · Pitchfork | 15–60 min |
+| ⚽ Sport | Scores, fixtures, full standings, AP/CFP rankings, transfers & trades, headlines | ESPN | every 1 min |
+| 🎬 Movies | Weekend box office · Trending chart · Top TV · Coming soon* · News | Box Office Mojo · iTunes · TMDB* · Variety · The Hollywood Reporter | 15–60 min |
+| 🎧 Music | Most-played songs & albums · Top music videos · News | Apple Music · iTunes · Billboard · Pitchfork | 15–60 min |
 | 🖼️ Art | Daily gallery (CC0) · News | Cleveland Museum of Art · ARTnews · The Art Newspaper | daily / 15 min |
-| 🍿 Entertainment | TV, streaming & showbiz news | Variety · The Hollywood Reporter · Billboard | 15 min |
+| 🍿 Entertainment | Top TV shows · Top podcasts · TV, streaming & showbiz news | iTunes · Apple Podcasts · Variety · The Hollywood Reporter · Billboard | 15–60 min |
 
 <sub>* "Coming soon to cinemas" appears once a free `TMDB_API_KEY` is set. If a source is ever unavailable, only that section shows a short message; the rest of the site keeps working.</sub>
 
@@ -163,7 +163,7 @@ lib/
 
 ## 🙏 Credits
 
-Live data from **ESPN**, **Apple / iTunes**, **TMDB**, **Variety**, **The Hollywood Reporter**, **Billboard**, **Pitchfork**, **ARTnews**, **The Art Newspaper** and the **Cleveland Museum of Art Open Access** program (CC0). Every headline links back to its original publisher. Brand icons from [Simple Icons](https://simpleicons.org).
+Live data from **ESPN**, **Box Office Mojo**, **Apple / iTunes**, **TMDB**, **Variety**, **The Hollywood Reporter**, **Billboard**, **Pitchfork**, **ARTnews**, **The Art Newspaper** and the **Cleveland Museum of Art Open Access** program (CC0). Every headline links back to its original publisher. Brand icons from [Simple Icons](https://simpleicons.org).
 
 <div align="center">
 <br/>

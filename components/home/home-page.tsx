@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import { ArrowDownRight, ArrowUpRight, AudioLines } from 'lucide-react'
+import { CurrentYear } from '@/components/current-year'
+import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { CATEGORIES, categoryHref, categoryMeta } from '@/lib/site'
 import { NewsletterForm } from './newsletter-form'
@@ -16,7 +18,7 @@ export function HomePage({ stories, rightNow }: { stories: StorySummary[]; right
       <SiteHeader />
 
       <section className="hero" id="top">
-        <div className="hero-copy"><div className="eyebrow"><span className="live-dot" /> INDEPENDENT CULTURE JOURNAL <span>VOL. 04 — 2026</span></div><h1>For the<br />culture <em>curious.</em></h1><div className="hero-bottom"><p>What to watch, hear, play and feel next. Movies, music, sport, entertainment &amp; everything in between.</p><a className="round-link" href="#dispatches" aria-label="Explore the latest stories"><ArrowDownRight size={24} /></a></div></div>
+        <div className="hero-copy"><div className="eyebrow"><span className="live-dot" /> INDEPENDENT CULTURE JOURNAL <CurrentYear format="volume" /></div><h1>For the<br />culture <em>curious.</em></h1><div className="hero-bottom"><p>What to watch, hear, play and feel next. Movies, music, sport, entertainment &amp; everything in between.</p><a className="round-link" href="#dispatches" aria-label="Explore the latest stories"><ArrowDownRight size={24} /></a></div></div>
         <Link className="hero-image" href={cover ? `/stories/${cover.slug}` : '#dispatches'} aria-label={cover ? `Read ${cover.title}` : 'Explore the latest stories'}><img src={cover?.image.replace(/w=\d+/, 'w=1400') || '/images/afterhours-feature.png'} alt="" fetchPriority="high" /><span className="hero-image-tag">THE COVER STORY <span>NEW TODAY</span></span><div className="hero-feature"><span>{cover ? `${cover.format} / ${cover.category}` : 'THE LATEST'}</span><h2>{cover?.title || 'The things we feel together'}</h2><span className="feature-cta">STEP INSIDE <ArrowUpRight size={16} /></span></div></Link>
       </section>
 
@@ -53,12 +55,7 @@ export function HomePage({ stories, rightNow }: { stories: StorySummary[]; right
       <section className="manifesto" id="about"><div className="manifesto-mark"><AudioLines size={24} /></div><span>THE AFTERHOURS POINT OF VIEW</span><h2>Culture isn&apos;t a feed.<br />It&apos;s a <em>feeling.</em></h2><p>We follow the things that move us — the films, the records, the games and the people making them. No hot takes, no noise. Just good finds, passed between friends.</p><a href="#newsletter">JOIN THE WEEKLY EDIT <ArrowUpRight size={15} /></a><div className="manifesto-note">INDEPENDENT BY NATURE<br />OPEN LATE BY DESIGN</div></section>
 
       <section className="newsletter" id="newsletter"><div><span className="section-kicker">A NOTE FROM US TO YOU</span><h2>Good things,<br /><em>weekly.</em></h2><p>One email a week: what to watch, hear, play and go to. Free, and easy to leave.</p></div><NewsletterForm /></section>
-      <footer className="site-footer">
-        <Link className="footer-brand" href="/">AFTERHOURS<span>.</span></Link>
-        <nav className="footer-nav" aria-label="Footer">{CATEGORIES.map((category) => <Link key={category} href={categoryHref(category)}>{category.toUpperCase()}</Link>)}</nav>
-        <span>© 2026 AFTERHOURS STUDIO</span>
-        <a href="#top">BACK TO TOP ↑</a>
-      </footer>
+      <SiteFooter />
     </main>
   )
 }

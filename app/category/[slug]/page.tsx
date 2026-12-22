@@ -5,6 +5,7 @@ import { ArrowUpRight } from 'lucide-react'
 import { NewsletterForm } from '@/components/home/newsletter-form'
 import { StoryBrowser } from '@/components/home/story-browser'
 import { CategoryHub } from '@/components/live/category-hubs'
+import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { absoluteUrl, CATEGORIES, categoryFromSlug, categoryHref, categoryMeta, site } from '@/lib/site'
 import { getStorySummaries } from '@/lib/stories'
@@ -81,7 +82,7 @@ export default async function CategoryPage({ params }: RouteProps) {
         <div>{CATEGORIES.filter((other) => other !== category).map((other) => <Link key={other} href={categoryHref(other)} style={{ '--accent': categoryMeta[other].accent } as React.CSSProperties}><i />{other} <ArrowUpRight size={16} /></Link>)}</div>
       </section>
       <section className="newsletter" id="newsletter"><div><span className="section-kicker">THE WEEKLY EDIT</span><h2>More {category.toLowerCase()},<br /><em>weekly.</em></h2><p>One email a week with the best new stories. Free, and easy to leave.</p></div><NewsletterForm /></section>
-      <footer className="site-footer"><Link className="footer-brand" href="/">AFTERHOURS<span>.</span></Link><span>AN INDEPENDENT CULTURE JOURNAL</span><span>© 2026 AFTERHOURS STUDIO</span><a href="#top">BACK TO TOP ↑</a></footer>
+      <SiteFooter />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />
     </main>
   )

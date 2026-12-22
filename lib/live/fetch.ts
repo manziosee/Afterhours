@@ -50,14 +50,45 @@ export function cleanText(value: unknown, max = 220) {
   return text.length > max ? `${text.slice(0, max - 1).replace(/\s+\S*$/, '')}…` : text
 }
 
-function pickImage(item: Record<string, unknown>): string | undefined {
-  const candidates = [item['media:content'], item['media:thumbnail'], item.enclosure].flat().filter(Boolean) as Array<Record<string, string>>
-  for (const candidate of candidates) {
-    const url = candidate['@_url']
-    if (url && !/\.(mp3|mp4|m4a)(\?|$)/i.test(url)) return url
+/** Ask each publisher's image server for a sharp, full-width version instead of the feed's thumbnail. */
+export function sharpImage(url: string | undefined, width = 1200): string | undefined {
+  if (!url) return url
+  const src = url.replace(/&amp;|&#038;/g, '&')
+  // The Guardian signs resized URLs, but the same crop is published unsigned at fixed sizes.
+  const guardian = src.match(/^https:\/\/i\.guim\.co\.uk\/img\/media\/([^/]+)\/([^/]+)\//)
+  if (guardian) return `https://media.guim.co.uk/${guardian[1]}/${guardian[2]}/1000.jpg`
+  try {
+    const parsed = new URL(src)
+    if (parsed.hostname === 'cdn.sanity.io') {
+      parsed.searchParams.set('w', String(width))
+      parsed.searchParams.set('auto', 'format')
+      return parsed.toString()
+    }
+    if (parsed.pathname.includes('/wp-content/uploads/')) {
+      // WordPress VIP: drop the thumbnail crop and ask for a wide rendition.
+      parsed.pathname = parsed.pathname.replace(/-\d{2,4}x\d{2,4}(\.\w+)$/, '$1')
+      parsed.search = `?w=${width}`
+      return parsed.toString()
+    }
+  } catch {
+    return src
   }
+  return src
+}
+
+const notAPhoto = /\.(mp3|mp4|m4a|gif)(\?|$)|tracking|pixel|lazyload-fallback|spacer/i
+
+function pickImage(item: Record<string, unknown>): string | undefined {
+  const candidates = ([item['media:content'], item['media:thumbnail'], item.enclosure].flat().filter(Boolean) as Array<Record<string, string>>)
+    .filter((candidate) => candidate['@_url'] && !notAPhoto.test(candidate['@_url']))
+    .sort((a, b) => Number(b['@_width'] ?? 0) - Number(a['@_width'] ?? 0))
+  if (candidates.length) return sharpImage(candidates[0]['@_url'])
   const html = String(item['content:encoded'] ?? item.description ?? '')
-  return html.match(/<img[^>]+src=["']([^"']+)["']/i)?.[1]
+  for (const tag of html.match(/<img[^>]+>/gi) ?? []) {
+    const src = tag.match(/data-lazy-src=["']([^"']+)["']/i)?.[1] ?? tag.match(/\ssrc=["']([^"']+)["']/i)?.[1]
+    if (src && !notAPhoto.test(src)) return sharpImage(src)
+  }
+  return undefined
 }
 
 export async function getRss(url: string, source: string, limit = 12, revalidate = 900): Promise<NewsItem[]> {

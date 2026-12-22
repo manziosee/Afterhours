@@ -44,7 +44,7 @@ export function MediaTable({ title, note, rows, credit, square = true }: { title
         <ol className="media-table">
           {rows.map((row) => (
             <li key={row.id}>
-              <a href={row.link} target="_blank" rel="noopener noreferrer">
+              <a href={row.href ?? row.link} {...(row.href ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>
                 <span className="chart-rank font-mono">{String(row.rank).padStart(2, '0')}</span>
                 <img src={row.image} alt="" width={square ? 48 : 36} height={48} loading="lazy" className={square ? '' : 'is-poster'} />
                 <span className="chart-text"><strong>{row.title}</strong><span>{row.subtitle}</span></span>
@@ -61,5 +61,5 @@ export function MediaTable({ title, note, rows, credit, square = true }: { title
 }
 
 export function moviesToRows(movies: Movie[]): MediaRow[] {
-  return movies.map((movie, index) => ({ rank: index + 1, id: movie.id, title: movie.title, subtitle: movie.release ?? '', image: movie.poster.replace('400x600bb', '120x180bb'), link: movie.link, genre: movie.genre }))
+  return movies.map((movie, index) => ({ rank: index + 1, id: movie.id, title: movie.title, subtitle: movie.release ?? '', image: movie.poster.replace('400x600bb', '120x180bb'), link: movie.link, genre: movie.genre, href: movie.href }))
 }

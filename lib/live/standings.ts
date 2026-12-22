@@ -4,7 +4,7 @@ import { STANDINGS_ORDER, STANDINGS_LEAGUES, type StandingsGroup, type Standings
 export { STANDINGS_ORDER, STANDINGS_LEAGUES, type StandingsGroup, type StandingsKey, type StandingsTable }
 
 type Stat = { name: string; displayValue: string; value?: number }
-type Entry = { team: { displayName: string; shortDisplayName?: string; abbreviation: string; logos?: Array<{ href: string }> }; stats: Stat[]; note?: { color?: string; description?: string } }
+type Entry = { team: { id?: string; displayName: string; shortDisplayName?: string; abbreviation: string; logos?: Array<{ href: string }> }; stats: Stat[]; note?: { color?: string; description?: string } }
 type Node = { name?: string; abbreviation?: string; children?: Node[]; standings?: { seasonDisplayName?: string; entries: Entry[] } }
 
 const statOf = (entry: Entry, name: string) => entry.stats.find((s) => s.name === name)
@@ -29,11 +29,13 @@ function proStandings(key: StandingsKey, data: Node | null): StandingsTable {
       const entries = [...group.standings!.entries]
       if (config.sort === 'rank') entries.sort((a, b) => num(a, 'rank') - num(b, 'rank'))
       if (config.sort === 'seed') entries.sort((a, b) => num(a, 'playoffSeed') - num(b, 'playoffSeed'))
+      if (config.sort === 'pct') entries.sort((a, b) => num(b, 'winPercent') - num(a, 'winPercent') || num(b, 'wins') - num(a, 'wins'))
       if (config.sort === 'points') entries.sort((a, b) => num(b, 'points') - num(a, 'points') || num(b, 'wins') - num(a, 'wins'))
       return {
         name: key.startsWith('soccer') || groups.length === 1 ? 'Table' : group.name ?? '',
         rows: entries.map((entry, index) => ({
           rank: index + 1,
+          id: entry.team.id,
           team: entry.team.displayName,
           abbr: entry.team.abbreviation,
           logo: entry.team.logos?.[0]?.href,
@@ -45,7 +47,7 @@ function proStandings(key: StandingsKey, data: Node | null): StandingsTable {
   }
 }
 
-type Rank = { current: number; previous: number; points: number; firstPlaceVotes: number; recordSummary: string; trend?: string; team: { location: string; nickname?: string; abbreviation: string; logos?: Array<{ href: string }>; logo?: string } }
+type Rank = { current: number; previous: number; points: number; firstPlaceVotes: number; recordSummary: string; trend?: string; team: { id?: string; location: string; nickname?: string; abbreviation: string; logos?: Array<{ href: string }>; logo?: string } }
 
 async function pollStandings(key: StandingsKey, path: string): Promise<StandingsTable> {
   const data = await fetchJson<{ rankings?: Array<{ name: string; headline?: string; ranks: Rank[] }> }>(`https://site.api.espn.com/apis/site/v2/sports/${path}/rankings`, 3600)
@@ -58,6 +60,7 @@ async function pollStandings(key: StandingsKey, path: string): Promise<Standings
       name: poll.name,
       rows: poll.ranks.map((rank) => ({
         rank: rank.current,
+        id: rank.team.id,
         team: `${rank.team.location}${rank.team.nickname && rank.team.nickname !== rank.team.location ? ` ${rank.team.nickname}` : ''}`,
         abbr: rank.team.abbreviation,
         logo: rank.team.logos?.[0]?.href ?? rank.team.logo,

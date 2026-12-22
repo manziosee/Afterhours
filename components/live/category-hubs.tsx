@@ -2,7 +2,13 @@ import { getArtNews, getCollections, getDailyArtworks, getDesignNews } from '@/l
 import { getArtistsBornToday, getCultureNews, getMostPlayedGames, getTopAudiobooks, getTopBooks, getTrendingSearches, getWikipediaToday } from '@/lib/live/culture'
 import { getBoxOffice, getEntertainmentNews, getItunesChart, getMovieNews, getTopPodcasts, getTrendingMovies, getUpcomingMovies } from '@/lib/live/movies'
 import { getMusicNews, getTopAlbums, getTopSongs } from '@/lib/live/music'
+import Link from 'next/link'
+import { getFormulaOne, getTennis, getUfcCard } from '@/lib/live/events'
+import { LEAGUE_ORDER, LEAGUES, leagueHref, type LeagueKey } from '@/lib/live/leagues'
 import { getAllScoreboards, getSportNews } from '@/lib/live/sports'
+import { FormulaOneCard, TennisCard, UfcCard } from '@/components/sport/more-sports'
+import { MyTeams } from '@/components/sport/my-teams'
+import { CountrySwitch } from '@/components/music/country-switch'
 import { getAllStandings } from '@/lib/live/standings'
 import type { Category } from '@/lib/site'
 import { ArtGallery, ChartList, HubHeading, NewsGrid, PosterRail } from './blocks'
@@ -13,16 +19,31 @@ import { CollectionTabs } from './collection-tabs'
 import { GamesTable, HistoryList, MostReadTable, PictureOfTheDay, TrendingSearches, WikiNews } from './culture-blocks'
 
 async function SportHub() {
-  const [boards, standings, news] = await Promise.all([getAllScoreboards(), getAllStandings(), getSportNews()])
+  const [boards, standings, news, f1, ufc, tennis] = await Promise.all([getAllScoreboards(), getAllStandings(), getSportNews(), getFormulaOne(), getUfcCard(), getTennis()])
+  const standingsLinks = Object.fromEntries(LEAGUE_ORDER.filter((key) => LEAGUES[key].standings).map((key) => [LEAGUES[key].standings, key])) as Record<string, LeagueKey>
   return (
     <>
       <section className="hub section-wrap" id="scores">
-        <HubHeading kicker="LIVE SCORES & FIXTURES" title="Match" emphasis="centre" note="Football, NFL, NBA, NHL and college sports — updating automatically while games are live." />
+        <HubHeading kicker="LIVE SCORES & FIXTURES" title="Match" emphasis="centre" note="Football, NFL, NBA, NHL, MLB and college sports — tap any game for the full match centre." />
+        <MyTeams initial={boards} />
         <Scoreboard initial={boards} />
+        <nav className="league-directory" aria-label="Leagues">
+          {LEAGUE_ORDER.map((key) => <Link key={key} href={leagueHref(key)}><b>{LEAGUES[key].label}</b><span>{LEAGUES[key].sport}</span></Link>)}
+        </nav>
       </section>
+      {(f1 || ufc || tennis.length > 0) && (
+        <section className="hub section-wrap" id="more-sports">
+          <HubHeading kicker="F1 · UFC · TENNIS" title="Beyond the" emphasis="leagues" note="The latest Grand Prix, the next fight card and the tennis tours." />
+          <div className="event-grid">
+            {f1 && <FormulaOneCard race={f1} />}
+            {ufc && <UfcCard card={ufc} />}
+            {tennis.map((event) => <TennisCard key={event.tour} event={event} />)}
+          </div>
+        </section>
+      )}
       <section className="hub section-wrap" id="standings">
-        <HubHeading kicker="FULL STANDINGS & RANKINGS" title="League" emphasis="tables" note="Every club, every conference — plus the AP Top 25 for college basketball and the CFP rankings." />
-        <Standings tables={standings} />
+        <HubHeading kicker="FULL STANDINGS & RANKINGS" title="League" emphasis="tables" note="Every club, every conference — tap a team for its fixtures, results and news." />
+        <Standings tables={standings} linkLeague={standingsLinks} />
       </section>
       <section className="hub section-wrap">
         <HubHeading kicker="TRANSFER & TRADE MARKET" title="The" emphasis="market" note="Signings, trades, contracts and rumours from across the leagues." />
@@ -71,8 +92,12 @@ async function MusicHub() {
   return (
     <>
       <section className="hub section-wrap">
-        <HubHeading kicker="THE CHARTS, TODAY" title="Most" emphasis="played" note="Apple Music's most-played songs and albums in the US, refreshed daily." />
+        <HubHeading kicker="THE CHARTS, TODAY" title="Most" emphasis="played" note="Apple Music's most-played songs and albums in the US, refreshed daily. Tap ▶ for a preview, or a name for the artist page." />
         <div className="chart-columns"><ChartList title="Top songs" items={songs.items} /><ChartList title="Top albums" items={albums.items} /></div>
+      </section>
+      <section className="hub section-wrap">
+        <HubHeading kicker="CHARTS AROUND THE WORLD" title="What the world is" emphasis="playing" note="Today's top 25 in Rwanda, Kenya, Nigeria, South Africa, the UK, France and more." />
+        <CountrySwitch />
       </section>
       <section className="hub section-wrap">
         <HubHeading kicker="WHAT PEOPLE ARE WATCHING" title="Music video" emphasis="chart" note="The most-watched music videos on iTunes today." />

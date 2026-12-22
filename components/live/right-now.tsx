@@ -6,6 +6,7 @@ import { getTopSongs } from '@/lib/live/music'
 import { getAllScoreboards, LEAGUE_ORDER } from '@/lib/live/sports'
 import { HubHeading, NewsGrid } from './blocks'
 import { GameCard } from './scoreboard'
+import { MyTeams } from '@/components/sport/my-teams'
 
 /** Home page "Right now" block: real scores, charts, films and art for today. */
 export async function RightNow() {
@@ -25,6 +26,7 @@ export async function RightNow() {
   return (
     <section className="right-now section-wrap" id="right-now" aria-labelledby="right-now-title">
       <HubHeading kicker="UPDATED THROUGHOUT THE DAY" title="Right" emphasis="now" note="Live scores, today's charts and the stories everyone's talking about." />
+      <MyTeams initial={boards} hideWhenEmpty />
       {featured.length > 0 && (
         <div className="now-scores">
           <div className="now-scores-rail">{featured.map((game) => <GameCard key={`${game.league}-${game.id}`} game={game} showLeague />)}</div>

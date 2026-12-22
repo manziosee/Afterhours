@@ -3,7 +3,9 @@ import { SpeedInsights } from '@vercel/speed-insights/next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import type { Metadata, Viewport } from 'next'
 import { site } from '@/lib/site'
+import { themeScript } from '@/components/theme-toggle'
 import './globals.css'
+import './features.css'
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-geist-sans' })
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
@@ -14,6 +16,7 @@ export const metadata: Metadata = {
   description: site.description,
   keywords: site.keywords,
   applicationName: site.name,
+  appleWebApp: { capable: true, title: site.name, statusBarStyle: 'black-translucent' },
   alternates: { types: { 'application/rss+xml': [{ url: '/feed.xml', title: `${site.name} RSS feed` }] } },
   openGraph: {
     type: 'website',
@@ -28,8 +31,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'light',
-  themeColor: '#f7f7f5',
+  colorScheme: 'light dark',
+  themeColor: [{ media: '(prefers-color-scheme: light)', color: '#f7f7f5' }, { media: '(prefers-color-scheme: dark)', color: '#0f0f11' }],
 }
 
 export default function RootLayout({
@@ -38,7 +41,10 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable} bg-background`}>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable} bg-background`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="font-sans antialiased">
         {children}
         {process.env.NODE_ENV === 'production' && <><Analytics /><SpeedInsights /></>}

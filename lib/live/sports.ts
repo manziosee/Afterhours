@@ -4,7 +4,7 @@ import { LEAGUE_ORDER, LEAGUES, type Game, type LeagueKey, type Team } from './l
 
 export { LEAGUE_ORDER, LEAGUES, type Game, type LeagueKey, type Team }
 
-type EspnCompetitor = { homeAway: 'home' | 'away'; winner?: boolean; score?: string; records?: Array<{ summary: string }>; team: { displayName: string; shortDisplayName: string; abbreviation: string; logo?: string } }
+type EspnCompetitor = { homeAway: 'home' | 'away'; winner?: boolean; score?: string; records?: Array<{ summary: string }>; team: { id?: string; displayName: string; shortDisplayName: string; abbreviation: string; logo?: string } }
 type EspnEvent = {
   id: string
   date: string
@@ -21,6 +21,7 @@ function ymd(date: Date) {
 
 function toTeam(competitor?: EspnCompetitor): Team {
   return {
+    id: competitor?.team.id,
     name: competitor?.team.displayName ?? 'TBD',
     short: competitor?.team.shortDisplayName ?? 'TBD',
     abbr: competitor?.team.abbreviation ?? '',
@@ -92,7 +93,7 @@ export async function getPremierLeagueTable(): Promise<{ season: string; rows: S
 
 type EspnArticle = { headline: string; description?: string; published: string; links?: { web?: { href?: string } }; images?: Array<{ url: string }> }
 
-async function getEspnNews(path: string, source: string): Promise<NewsItem[]> {
+export async function getEspnNews(path: string, source: string): Promise<NewsItem[]> {
   const data = await fetchJson<{ articles?: EspnArticle[] }>(`${BASE}/${path}/news?limit=25`, 600)
   return (data?.articles ?? [])
     .filter((article) => article.links?.web?.href)

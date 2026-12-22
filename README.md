@@ -76,18 +76,35 @@ Hand-written stories, plus live data that keeps itself up to date.
   </tr>
 </table>
 
+## 🧭 Pages & features
+
+| Page | What it does |
+| :-- | :-- |
+| `/sport/[league]` | One page per league (Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, Champions League, NFL, NBA, NHL, MLB, NCAA): scores, the table, every team, news |
+| `/sport/[league]/team/[team]` | Team pages: next match, fixtures, results, form guide, news and a **Follow** button |
+| `/sport/[league]/match/[id]` | Match centre: live score (auto-refreshing), timeline of goals and cards, team stats, lineups, top performers, report, and a **score share image** |
+| Sport hub | **My teams** (followed teams, saved in the browser) plus **F1, UFC and ATP/WTA tennis** |
+| `/movies/[id]` | Film pages: synopsis, **trailer**, rating, runtime, Apple TV price; with `TMDB_API_KEY`, also **where to stream**, cast and score |
+| `/box-office` · `/box-office/[week]` | This weekend's top 10 and **every weekend of the year**, each with its own share image |
+| `/music/artist/[id]` | Artist pages: top songs with **30-second previews**, and their albums |
+| `/charts/[country]` | Apple Music top 25 for **Rwanda, Kenya, Uganda, Tanzania, Nigeria, Ghana, South Africa, UK, France, Germany, US** |
+| `/play` | **Poster Reveal**, a daily movie game: guess the film from a blurred poster, keep a streak, share your score |
+| `/this-week` · `/year/[year]` | The week in one page, and a **year in review** (top films, record weekends, most-read stories by month) |
+| `/search` | Search across teams, leagues, films, artists, stories and pages |
+| Everywhere | **Dark mode** toggle, **installable app** (offline-ready), song previews on every chart |
+
 ## 📡 Live data sources
 
 | Section | What you see | Source | Refreshes |
 | :-- | :-- | :-- | :-- |
-| ⚽ Sport | Scores, fixtures, full standings, AP/CFP rankings, transfers & trades, headlines | ESPN | every 1 min |
-| 🎬 Movies | Weekend box office · Trending chart · Top TV · Coming soon* · News | Box Office Mojo · iTunes · TMDB* · Variety · The Hollywood Reporter | 15–60 min |
-| 🎧 Music | Most-played songs & albums · Top music videos · News | Apple Music · iTunes · Billboard · Pitchfork | 15–60 min |
+| ⚽ Sport | Scores, match centres, team pages, full standings, AP/CFP rankings, F1, UFC, tennis, transfers & trades | ESPN | every 1 min |
+| 🎬 Movies | Weekend box office & archive · Film pages with trailers · Trending chart · Top TV · Coming soon* · Where to watch* · News | Box Office Mojo · iTunes · TMDB* · Variety · The Hollywood Reporter | 15–60 min |
+| 🎧 Music | Most-played songs & albums in 11 countries · Song previews · Artist pages · Top music videos · News | Apple Music · iTunes · Billboard · Pitchfork | 15–60 min |
 | 🖼️ Art | Daily gallery & collections (CC0) · Picture of the day · Artists born today · Art & design news | Cleveland Museum of Art · Wikimedia · Wikipedia · ARTnews · The Art Newspaper · The Guardian · Dezeen | daily / 15 min |
 | 🧠 Culture | Trending searches · Most read · In the news · On this day · Most-played games · Top books & audiobooks · News | Google Trends · Wikipedia · Steam · Apple Books · The Guardian · NPR | 15–60 min |
 | 🍿 Entertainment | Top TV shows · Top podcasts · TV, streaming & showbiz news | iTunes · Apple Podcasts · Variety · The Hollywood Reporter · Billboard | 15–60 min |
 
-<sub>* "Coming soon to cinemas" appears once a free `TMDB_API_KEY` is set. If a source is ever unavailable, only that section shows a short message; the rest of the site keeps working.</sub>
+<sub>* "Coming soon to cinemas", streaming services, cast and YouTube trailers appear once a free `TMDB_API_KEY` is set (film pages fall back to the iTunes trailer without it). If a source is ever unavailable, only that section shows a short message; the rest of the site keeps working.</sub>
 
 ## 🚀 Quick start
 
@@ -111,7 +128,7 @@ All optional. Copy `.env.example` to `.env.local`:
 | Variable | What it does |
 | :-- | :-- |
 | `NEXT_PUBLIC_SITE_URL` | Your public domain, used for the sitemap, canonical links and share images. Detected automatically on Vercel. |
-| `TMDB_API_KEY` | Free key from [themoviedb.org](https://www.themoviedb.org/settings/api). Turns on **Coming soon to cinemas**. |
+| `TMDB_API_KEY` | Free key from [themoviedb.org](https://www.themoviedb.org/settings/api). Turns on **Coming soon to cinemas**, **where to watch**, cast and YouTube trailers on film pages. |
 | `DATABASE_URL` | Postgres connection string for newsletter signups (`newsletter_subscribers` table). |
 
 ## ✍️ Publishing a story
@@ -136,12 +153,12 @@ Your story in markdown…
 
 ## 🔎 Built for discovery
 
-- 🗺️ Automatic **sitemap**, robots rules and a **web manifest**
-- 🖼️ A **share image** generated for every story and page
+- 🗺️ Automatic **sitemap** (450+ pages: leagues, teams, films, artists, charts, box office weeks), robots rules and an installable **web app manifest**
+- 🖼️ A **share image** generated for every story and page, plus live **match scores** and **box office** cards
 
   <img src="docs/social-card.png" alt="Generated social card" width="420" />
 
-- 🧠 Structured data for Google (Article, Breadcrumb, CollectionPage, WebSite)
+- 🧠 Structured data for Google (Article, Breadcrumb, SportsEvent, SportsTeam, Movie, MusicGroup, WebSite with site search)
 - 🧭 A page for every category, canonical URLs and internal links between stories
 - 📱 Mobile-first layout with a working menu, saved stories and lazy-loaded images
 
@@ -152,14 +169,23 @@ app/
   page.tsx                 Home: hero, "Right now", scenes, picks, stories
   category/[slug]/         Category pages with their live sections
   stories/[slug]/          Story pages + share images
-  api/scores/              Live scores endpoint used for in-browser refresh
+  sport/[league]/…         League, team and match pages (+ score share image)
+  movies/[id]/             Film pages with trailer & where to watch
+  box-office/[week]/       Weekend box office archive (+ share image)
+  music/artist/[id]/       Artist pages with song previews
+  charts/[country]/        Apple Music charts by country
+  play/ · this-week/ · year/[year]/ · search/
+  api/scores/ · api/search/  Live scores and site search endpoints
+  pwa-icon/[size]/         App icons for installing the site
   icon.svg · apple-icon    App icons
 components/
   live/                    Scoreboard, news, posters, charts, gallery
   home/ · story/           Page sections, share bar, reading progress
 content/stories/           Markdown stories
 lib/
-  live/                    Data fetchers (sports, movies, music, art, RSS)
+  live/                    Data fetchers (sports, teams, matches, F1/UFC/tennis, movies, music, art, culture, RSS)
+  game.ts · search.ts      Daily Poster Reveal game and site search
+  follows.ts               "My teams" (saved in the browser)
   content.ts · site.ts     Markdown loader, categories & site config
 ```
 

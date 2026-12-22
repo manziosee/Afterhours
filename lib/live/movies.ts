@@ -1,6 +1,7 @@
 import { fetchJson, fetchText, getRss, mergeNews } from './fetch'
+import { movieHref } from './movie-detail'
 
-export type Movie = { id: string; title: string; poster: string; release?: string; genre?: string; summary?: string; link: string; rating?: string }
+export type Movie = { id: string; title: string; poster: string; release?: string; genre?: string; summary?: string; link: string; rating?: string; href?: string }
 
 type ItunesEntry = {
   id: { label: string; attributes: { 'im:id': string } }
@@ -25,6 +26,7 @@ export async function getTrendingMovies(limit = 12): Promise<Movie[]> {
       genre: entry.category?.attributes.label,
       summary: entry.summary?.label,
       link: links[0]?.attributes.href ?? entry.id.label,
+      href: movieHref(entry.id.attributes['im:id'], entry['im:name'].label),
     }
   })
 }
@@ -86,15 +88,26 @@ function stripTags(html: string) {
   return html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim()
 }
 
+export type BoxOfficeWeek = { week: string; title: string; dates: string; rows: BoxOfficeRow[] }
+
+/** "2026W51" -> { year: 2026, week: 51 } */
+export function parseWeek(value: string) {
+  const match = value.match(/^(\d{4})W(\d{1,2})$/i)
+  return match ? { year: Number(match[1]), week: Number(match[2]) } : null
+}
+
 /**
- * Latest US/Canada weekend box office from Box Office Mojo (the public weekend chart page).
+ * US/Canada weekend box office from Box Office Mojo — the latest weekend, or any past one ("2026W50").
  * Columns on the page: rank, last week, release, gross, %± LW, theaters, change, average, total, weeks, studio.
  */
-export async function getBoxOffice(limit = 10): Promise<{ title: string; dates: string; rows: BoxOfficeRow[] }> {
-  const html = await fetchText('https://www.boxofficemojo.com/weekend/chart/', 3600)
-  if (!html) return { title: '', dates: '', rows: [] }
+export async function getBoxOffice(limit = 10, week?: string): Promise<BoxOfficeWeek> {
+  const url = week ? `https://www.boxofficemojo.com/weekend/${week.toUpperCase()}/` : 'https://www.boxofficemojo.com/weekend/chart/'
+  const html = await fetchText(url, week ? 86400 : 3600)
+  if (!html) return { week: week ?? '', title: '', dates: '', rows: [] }
   const title = stripTags(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '')
   const dates = stripTags(html.match(/<h4[^>]*>([\s\S]*?)<\/h4>/)?.[1] ?? '')
+  const numbers = title.match(/(\d{4}) Weekend (\d{1,2})/)
+  const id = week?.toUpperCase() ?? (numbers ? `${numbers[1]}W${numbers[2].padStart(2, '0')}` : '')
   const table = html.slice(html.indexOf('<table'), html.indexOf('</table>'))
   const rows = table.split('<tr').slice(2).map((row) => {
     const cells = [...row.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((match) => match[1])
@@ -110,14 +123,40 @@ export async function getBoxOffice(limit = 10): Promise<{ title: string; dates: 
       total: stripTags(cells[8] ?? ''),
       weeks: stripTags(cells[9] ?? ''),
       studio: stripTags(cells[10] ?? ''),
-      link: href ? `https://www.boxofficemojo.com${href.split('?')[0]}` : 'https://www.boxofficemojo.com/weekend/chart/',
+      link: href ? `https://www.boxofficemojo.com${href.split('?')[0]}` : url,
     }
   }).filter((row) => row.rank && row.title).slice(0, limit)
-  return { title, dates, rows }
+  return { week: id, title, dates, rows }
+}
+
+export type WeekendSummary = { week: string; dates: string; topTen: string; change: string; releases: string; number1: string }
+
+/** Every weekend of a year with its #1 film — powers the box office archive. */
+export async function getBoxOfficeWeekends(year: number): Promise<WeekendSummary[]> {
+  const html = await fetchText(`https://www.boxofficemojo.com/weekend/by-year/${year}/`, 21600)
+  if (!html) return []
+  return html.slice(html.indexOf('<table')).split('<tr').slice(2).map((row) => {
+    const cells = [...row.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((match) => stripTags(match[1]))
+    const week = row.match(/\/weekend\/(\d{4}W\d{2})\//)?.[1] ?? ''
+    return { week, dates: cells[0] ?? '', topTen: cells[1] ?? '', change: cells[2] ?? '', releases: cells[5] ?? '', number1: cells[6] ?? '' }
+  }).filter((row) => row.week && row.topTen.startsWith('$'))
+}
+
+export type YearFilm = { rank: number; title: string; gross: string; theaters: string; released: string; distributor: string; link: string }
+
+/** The year's highest-grossing films at the US & Canada box office. */
+export async function getYearBoxOffice(year: number, limit = 20): Promise<YearFilm[]> {
+  const html = await fetchText(`https://www.boxofficemojo.com/year/${year}/`, 21600)
+  if (!html) return []
+  return html.slice(html.indexOf('<table')).split('<tr').slice(2).map((row) => {
+    const cells = [...row.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((match) => stripTags(match[1]))
+    const href = row.match(/href="(\/release\/[^"?]+)/)?.[1]
+    return { rank: Number(cells[0]), title: cells[1] ?? '', gross: cells[5] ?? '', theaters: cells[6] ?? '', released: cells[8] ?? '', distributor: cells[9] ?? '', link: href ? `https://www.boxofficemojo.com${href}` : `https://www.boxofficemojo.com/year/${year}/` }
+  }).filter((film) => film.rank && film.title).slice(0, limit)
 }
 
 type ItunesMedia = { id: { attributes: { 'im:id': string }; label: string }; 'im:name': { label: string }; 'im:artist'?: { label: string }; 'im:image': Array<{ label: string }>; category?: { attributes: { label: string } }; link: Array<{ attributes: { href: string } }> | { attributes: { href: string } }; 'im:releaseDate'?: { attributes: { label: string } } }
-export type MediaRow = { rank: number; id: string; title: string; subtitle: string; image: string; link: string; genre?: string }
+export type MediaRow = { rank: number; id: string; title: string; subtitle: string; image: string; link: string; genre?: string; href?: string }
 
 /** Generic iTunes chart reader (top TV seasons, music videos…). */
 export async function getItunesChart(feed: 'toptvseasons' | 'topmusicvideos', limit = 10): Promise<MediaRow[]> {

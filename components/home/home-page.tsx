@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowDownRight, ArrowUpRight, AudioLines } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, AudioLines, CalendarDays, Clapperboard, Gamepad2, Globe2, Search, Ticket } from 'lucide-react'
 import { CurrentYear } from '@/components/current-year'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
@@ -25,6 +25,15 @@ export function HomePage({ stories, rightNow }: { stories: StorySummary[]; right
       <div className="ticker" aria-hidden="true"><div className="ticker-track">{[...ticker, ...ticker].map((item, index) => <span key={index} className="ticker-item"><span>{item}</span><b>•</b></span>)}</div></div>
 
       {rightNow}
+
+      <section className="quick-links section-wrap" aria-label="Daily features">
+        <Link href="/play" className="quick-tile tile-play"><Gamepad2 size={22} /><strong>Poster Reveal</strong><span>Today&apos;s movie game — guess the film from a blurred poster.</span></Link>
+        <Link href="/this-week" className="quick-tile"><CalendarDays size={22} /><strong>This week</strong><span>The week in film, music, sport and the internet.</span></Link>
+        <Link href="/box-office" className="quick-tile"><Ticket size={22} /><strong>Box office</strong><span>The weekend top 10 and every weekend of the year.</span></Link>
+        <Link href="/charts/rw" className="quick-tile"><Globe2 size={22} /><strong>World charts</strong><span>Top songs in Rwanda, Kenya, Nigeria, the UK and more.</span></Link>
+        <Link href={`/year/${new Date().getUTCFullYear()}`} className="quick-tile"><Clapperboard size={22} /><strong>Year in review</strong><span>The biggest films and most-read stories of the year.</span></Link>
+        <Link href="/search" className="quick-tile"><Search size={22} /><strong>Search</strong><span>Find any team, film, artist or story.</span></Link>
+      </section>
 
       <section className="scenes section-wrap" aria-labelledby="scenes-title">
         <div className="section-heading"><div><span className="section-kicker">WHAT ARE YOU IN THE MOOD FOR?</span><h2 id="scenes-title">Pick your <em>scene</em></h2></div><p>Six doors into the night.<br />Each one leads somewhere good.</p></div>

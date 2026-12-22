@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
-import { LEAGUE_ORDER, LEAGUES, type Game, type LeagueKey, type Team } from '@/lib/live/leagues'
+import { useFollows } from '@/lib/follows'
+import { LEAGUE_ORDER, LEAGUES, matchHref, type Game, type LeagueKey, type Team } from '@/lib/live/leagues'
 import { When } from './when'
 
 type Boards = Record<LeagueKey, Game[]>
@@ -18,7 +19,7 @@ function TeamRow({ team, state }: { team: Team; state: Game['state'] }) {
   )
 }
 
-export function GameCard({ game, showLeague = false }: { game: Game; showLeague?: boolean }) {
+export function GameCard({ game, showLeague = false, pinned = false }: { game: Game; showLeague?: boolean; pinned?: boolean }) {
   const content = (
     <>
       <div className="game-top">
@@ -32,9 +33,7 @@ export function GameCard({ game, showLeague = false }: { game: Game; showLeague?
       {(game.broadcast || game.venue) && <div className="game-foot">{game.broadcast ? `📺 ${game.broadcast}` : game.venue}</div>}
     </>
   )
-  return game.link
-    ? <a className={`game-card state-${game.state}`} href={game.link} target="_blank" rel="noopener noreferrer">{content}</a>
-    : <div className={`game-card state-${game.state}`}>{content}</div>
+  return <a className={`game-card state-${game.state} ${pinned ? 'is-pinned' : ''}`} href={matchHref(game.league, game.id)}>{content}</a>
 }
 
 export function Scoreboard({ initial }: { initial: Boards }) {
@@ -64,7 +63,10 @@ export function Scoreboard({ initial }: { initial: Boards }) {
     return () => clearInterval(timer)
   }, [anyLive])
 
-  const games = boards[active] ?? []
+  const { follows } = useFollows()
+  const followed = new Set(follows.filter((team) => team.league === active).map((team) => team.id))
+  const isPinned = (game: Game) => followed.has(game.home.id ?? '') || followed.has(game.away.id ?? '')
+  const games = [...(boards[active] ?? [])].sort((a, b) => Number(isPinned(b)) - Number(isPinned(a)))
 
   return (
     <div className="scoreboard">
@@ -81,7 +83,7 @@ export function Scoreboard({ initial }: { initial: Boards }) {
         <button type="button" className="refresh-button" onClick={refresh} aria-label="Refresh scores" disabled={refreshing}><RefreshCw size={14} className={refreshing ? 'spin' : ''} />{updated ? `Updated ${updated}` : anyLive ? 'Auto-updating' : 'Refresh'}</button>
       </div>
       {games.length ? (
-        <div className="game-grid" role="tabpanel">{games.slice(0, 12).map((game) => <GameCard key={game.id} game={game} />)}</div>
+        <div className="game-grid" role="tabpanel">{games.slice(0, 12).map((game) => <GameCard key={game.id} game={game} pinned={isPinned(game)} />)}</div>
       ) : (
         <p className="live-empty">No {LEAGUES[active].label} games scheduled in this window — check back on matchday.</p>
       )}

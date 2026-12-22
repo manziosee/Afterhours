@@ -5,6 +5,7 @@ import type { Movie } from '@/lib/live/movies'
 import type { ChartItem } from '@/lib/live/music'
 import type { StandingRow } from '@/lib/live/sports'
 import { When } from './when'
+import { PreviewButton } from '@/components/music/preview-button'
 
 export function HubHeading({ kicker, title, emphasis, note }: { kicker: string; title: string; emphasis: string; note?: string }) {
   return (
@@ -37,7 +38,7 @@ export function PosterRail({ movies, label }: { movies: Movie[]; label: (movie: 
   return (
     <div className="poster-rail">
       {movies.map((movie, index) => (
-        <a key={movie.id} href={movie.link} target="_blank" rel="noopener noreferrer" className="poster-card">
+        <a key={movie.id} href={movie.href ?? movie.link} {...(movie.href ? {} : { target: '_blank', rel: 'noopener noreferrer' })} className="poster-card">
           <span className="poster-image"><img src={movie.poster} alt={`${movie.title} poster`} loading="lazy" /><b>{label(movie, index)}</b></span>
           <h3>{movie.title}</h3>
           <span>{[movie.genre, movie.release].filter(Boolean).join(' · ')}{movie.rating ? ` · ★ ${movie.rating}` : ''}</span>
@@ -48,14 +49,16 @@ export function PosterRail({ movies, label }: { movies: Movie[]; label: (movie: 
 }
 
 export function ChartList({ items, title }: { items: ChartItem[]; title: string }) {
+  const hasPreviews = items.some((item) => item.preview)
   return (
     <div className="chart-block">
-      <h3 className="chart-title">{title}</h3>
+      <h3 className="chart-title">{title}{hasPreviews && <small>▶ tap to preview</small>}</h3>
       {items.length ? (
         <ol className="chart-list">
           {items.map((item) => (
-            <li key={item.id}>
-              <a href={item.link} target="_blank" rel="noopener noreferrer">
+            <li key={item.id} className={hasPreviews ? 'has-preview' : ''}>
+              {hasPreviews && <PreviewButton src={item.preview} label={`${item.title} by ${item.artist}`} />}
+              <a href={item.href ?? item.link} {...(item.href ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>
                 <span className="chart-rank font-mono">{item.rank.toString().padStart(2, '0')}</span>
                 <img src={item.artwork} alt="" width={52} height={52} loading="lazy" />
                 <span className="chart-text"><strong>{item.title}</strong><span>{item.artist}{item.genre ? ` · ${item.genre}` : ''}</span></span>

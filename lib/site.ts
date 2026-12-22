@@ -26,8 +26,8 @@ export const categoryMeta: Record<Category, { slug: string; blurb: string; accen
   Music: { slug: 'music', blurb: 'Today’s most-played songs and albums, music news, and how to find your next favorite sound.', accent: '#7b5cff', headline: ['Turn it', 'up.'] },
   Sport: { slug: 'sport', blurb: 'Live scores from football, the NFL, NBA and NHL, the transfer and trade market, league tables and the stories behind the games.', accent: '#1f9d55', headline: ['Game', 'on.'] },
   Entertainment: { slug: 'entertainment', blurb: 'TV, streaming and showbiz news, live shows, games and festivals — every excuse for a great night out, or in.', accent: '#f2a900', headline: ['Make a night', 'of it.'] },
-  Art: { slug: 'art', blurb: 'A new gallery of masterpieces every day, art-world news, and images that ask you to stay a minute longer.', accent: '#0aa4c2', headline: ['A room for', 'looking.'] },
-  Culture: { slug: 'culture', blurb: 'City walks, late nights and the everyday things that shape how we live together.', accent: '#d6336c', headline: ['Stay', 'curious.'] },
+  Art: { slug: 'art', blurb: 'A new gallery of masterpieces every day, sculpture and prints from the collection, the picture of the day, artists born today, plus art and design news.', accent: '#0aa4c2', headline: ['A room for', 'looking.'] },
+  Culture: { slug: 'culture', blurb: 'What the world is searching, reading and playing right now — trending topics, bestselling books, history on this day and culture news.', accent: '#d6336c', headline: ['Stay', 'curious.'] },
 }
 
 export function categoryFromSlug(slug: string): Category | undefined {

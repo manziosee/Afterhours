@@ -57,8 +57,15 @@ Hand-written stories, plus live data that keeps itself up to date.
     <td width="50%"><img src="docs/art.png" alt="Daily art gallery" /></td>
     <td width="50%" valign="top">
       <h3>🖼️ Art — <i>Eight paintings, one day only</i></h3>
-      A <b>new gallery of masterpieces every day</b>, shown in frames on a dark gallery wall, alongside art-world news on exhibitions, auctions and discoveries.
+      A <b>new gallery of masterpieces every day</b> hung on a dark gallery wall, a <b>"Beyond the canvas"</b> collection of sculpture, drawings, ceramics and prints, Wikimedia's <b>picture of the day</b>, <b>artists born today</b>, plus art and design news.
     </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🧠 Culture — <i>Stay curious</i></h3>
+      What the world is doing right now: <b>Google's trending searches</b>, the <b>most-read Wikipedia articles</b>, <b>in the news</b> and <b>on this day</b>, the <b>most-played games on Steam</b>, and the <b>bestselling books & audiobooks</b>.
+    </td>
+    <td width="50%"><img src="docs/culture.png" alt="Culture hub" /></td>
   </tr>
   <tr>
     <td width="50%" valign="top">
@@ -76,7 +83,8 @@ Hand-written stories, plus live data that keeps itself up to date.
 | ⚽ Sport | Scores, fixtures, full standings, AP/CFP rankings, transfers & trades, headlines | ESPN | every 1 min |
 | 🎬 Movies | Weekend box office · Trending chart · Top TV · Coming soon* · News | Box Office Mojo · iTunes · TMDB* · Variety · The Hollywood Reporter | 15–60 min |
 | 🎧 Music | Most-played songs & albums · Top music videos · News | Apple Music · iTunes · Billboard · Pitchfork | 15–60 min |
-| 🖼️ Art | Daily gallery (CC0) · News | Cleveland Museum of Art · ARTnews · The Art Newspaper | daily / 15 min |
+| 🖼️ Art | Daily gallery & collections (CC0) · Picture of the day · Artists born today · Art & design news | Cleveland Museum of Art · Wikimedia · Wikipedia · ARTnews · The Art Newspaper · The Guardian · Dezeen | daily / 15 min |
+| 🧠 Culture | Trending searches · Most read · In the news · On this day · Most-played games · Top books & audiobooks · News | Google Trends · Wikipedia · Steam · Apple Books · The Guardian · NPR | 15–60 min |
 | 🍿 Entertainment | Top TV shows · Top podcasts · TV, streaming & showbiz news | iTunes · Apple Podcasts · Variety · The Hollywood Reporter · Billboard | 15–60 min |
 
 <sub>* "Coming soon to cinemas" appears once a free `TMDB_API_KEY` is set. If a source is ever unavailable, only that section shows a short message; the rest of the site keeps working.</sub>
@@ -163,7 +171,7 @@ lib/
 
 ## 🙏 Credits
 
-Live data from **ESPN**, **Box Office Mojo**, **Apple / iTunes**, **TMDB**, **Variety**, **The Hollywood Reporter**, **Billboard**, **Pitchfork**, **ARTnews**, **The Art Newspaper** and the **Cleveland Museum of Art Open Access** program (CC0). Every headline links back to its original publisher. Brand icons from [Simple Icons](https://simpleicons.org).
+Live data from **ESPN**, **Box Office Mojo**, **Apple / iTunes**, **TMDB**, **Variety**, **The Hollywood Reporter**, **Billboard**, **Pitchfork**, **ARTnews**, **The Art Newspaper**, **The Guardian**, **NPR**, **Dezeen**, **Wikipedia / Wikimedia Commons**, **Google Trends**, **Steam** and the **Cleveland Museum of Art Open Access** program (CC0). Every headline links back to its original publisher. Brand icons from [Simple Icons](https://simpleicons.org).
 
 <div align="center">
 <br/>

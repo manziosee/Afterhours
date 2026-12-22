@@ -1,4 +1,5 @@
-import { getArtNews, getDailyArtworks } from '@/lib/live/art'
+import { getArtNews, getCollections, getDailyArtworks, getDesignNews } from '@/lib/live/art'
+import { getArtistsBornToday, getCultureNews, getMostPlayedGames, getTopAudiobooks, getTopBooks, getTrendingSearches, getWikipediaToday } from '@/lib/live/culture'
 import { getBoxOffice, getEntertainmentNews, getItunesChart, getMovieNews, getTopPodcasts, getTrendingMovies, getUpcomingMovies } from '@/lib/live/movies'
 import { getMusicNews, getTopAlbums, getTopSongs } from '@/lib/live/music'
 import { getAllScoreboards, getSportNews } from '@/lib/live/sports'
@@ -8,6 +9,8 @@ import { ArtGallery, ChartList, HubHeading, NewsGrid, PosterRail } from './block
 import { BoxOfficeTable, MediaTable, moviesToRows } from './data-tables'
 import { Scoreboard } from './scoreboard'
 import { Standings } from './standings'
+import { CollectionTabs } from './collection-tabs'
+import { GamesTable, HistoryList, MostReadTable, PictureOfTheDay, TrendingSearches, WikiNews } from './culture-blocks'
 
 async function SportHub() {
   const [boards, standings, news] = await Promise.all([getAllScoreboards(), getAllStandings(), getSportNews()])
@@ -84,7 +87,7 @@ async function MusicHub() {
 }
 
 async function ArtHub() {
-  const [works, news] = await Promise.all([getDailyArtworks(8), getArtNews(9)])
+  const [works, collections, wiki, born, news, design] = await Promise.all([getDailyArtworks(8), getCollections(), getWikipediaToday(), getArtistsBornToday(), getArtNews(9), getDesignNews(6)])
   return (
     <>
       <section className="hub section-wrap hub-dark">
@@ -92,8 +95,20 @@ async function ArtHub() {
         <ArtGallery works={works} />
       </section>
       <section className="hub section-wrap">
-        <HubHeading kicker="ART WORLD NEWS" title="Exhibitions, auctions &" emphasis="discoveries" />
+        <HubHeading kicker="EXPLORE THE COLLECTION" title="Beyond the" emphasis="canvas" note="Sculpture, drawings, ceramics and prints — highlights from the museum, reshuffled every day." />
+        <CollectionTabs collections={collections.map(({ key, label, works: items }) => ({ key, label, works: items }))} />
+      </section>
+      <section className="hub section-wrap hub-split-even">
+        <PictureOfTheDay picture={wiki.picture} />
+        <HistoryList title="Artists born today" events={born} emptyText="No artist birthdays on record for today." />
+      </section>
+      <section className="hub section-wrap">
+        <HubHeading kicker="ART WORLD NEWS" title="Exhibitions, auctions &" emphasis="discoveries" note="From ARTnews, The Art Newspaper and The Guardian." />
         <NewsGrid items={news} />
+      </section>
+      <section className="hub section-wrap">
+        <HubHeading kicker="DESIGN & ARCHITECTURE" title="Made with" emphasis="intent" note="The latest in architecture, interiors and design from Dezeen." />
+        <NewsGrid items={design} />
       </section>
     </>
   )
@@ -122,6 +137,45 @@ async function EntertainmentHub() {
   )
 }
 
+async function CultureHub() {
+  const [wiki, trends, games, books, audiobooks, news] = await Promise.all([getWikipediaToday(), getTrendingSearches(12), getMostPlayedGames(10), getTopBooks(10), getTopAudiobooks(10), getCultureNews(9)])
+  return (
+    <>
+      <section className="hub section-wrap">
+        <HubHeading kicker="WHAT AMERICA IS SEARCHING" title="Trending" emphasis="right now" note="Today's fastest-rising searches on Google in the US, with the story behind each one." />
+        <TrendingSearches trends={trends} />
+        <p className="data-credit">Source: Google Trends · updated through the day</p>
+      </section>
+      <section className="hub section-wrap">
+        <HubHeading kicker="WHAT THE WORLD IS READING" title="The internet's" emphasis="reading list" note="The ten most-read Wikipedia articles of the day — a live snapshot of what everyone's curious about." />
+        <MostReadTable articles={wiki.mostRead} date={wiki.mostReadDate} />
+      </section>
+      <section className="hub section-wrap hub-split-even">
+        <div>
+          <HubHeading kicker="IN THE NEWS" title="The world" emphasis="today" />
+          <WikiNews items={wiki.news} />
+        </div>
+        <HistoryList title="On this day" events={wiki.onThisDay} emptyText="History is loading." />
+      </section>
+      <section className="hub section-wrap">
+        <HubHeading kicker="WHAT PEOPLE ARE PLAYING" title="Game" emphasis="night" note="The most-played games on Steam right now, by peak players today." />
+        <GamesTable games={games} />
+      </section>
+      <section className="hub section-wrap">
+        <HubHeading kicker="WHAT PEOPLE ARE READING" title="On the" emphasis="bestseller list" note="Apple Books' top-selling ebooks and audiobooks in the US, updated daily." />
+        <div className="table-pair">
+          <MediaTable title="Top books" note="Apple Books · paid" rows={books} credit="Source: Apple Books US chart" square={false} />
+          <MediaTable title="Top audiobooks" note="Apple Books · audiobooks" rows={audiobooks} credit="Source: Apple Books US chart" square={false} />
+        </div>
+      </section>
+      <section className="hub section-wrap">
+        <HubHeading kicker="CULTURE NEWS" title="Talk of the" emphasis="town" note="From The Guardian and NPR." />
+        <NewsGrid items={news} />
+      </section>
+    </>
+  )
+}
+
 export function CategoryHub({ category }: { category: Category }) {
   switch (category) {
     case 'Sport': return <SportHub />
@@ -129,6 +183,7 @@ export function CategoryHub({ category }: { category: Category }) {
     case 'Music': return <MusicHub />
     case 'Art': return <ArtHub />
     case 'Entertainment': return <EntertainmentHub />
+    case 'Culture': return <CultureHub />
     default: return null
   }
 }

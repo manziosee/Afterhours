@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { dbEnabled, prisma } from '@/lib/db'
-import { createSession, destroySession, getCurrentUser, hashPassword, isAdminEmail, verifyPassword } from '@/lib/auth'
+import { createSession, destroySession, endOtherSessions, getCurrentUser, hashPassword, isAdminEmail, verifyPassword } from '@/lib/auth'
 import { getRequestInfo } from '@/lib/server/request-info'
 import { logError } from '@/lib/server/log'
 import { CATEGORIES } from '@/lib/site'
@@ -113,11 +113,23 @@ export async function changePassword(_state: FormState, form: FormData): Promise
   if (!user) redirect('/login?next=/account')
   const current = String(form.get('current') ?? '')
   const next = String(form.get('password') ?? '')
+  const confirm = String(form.get('confirm') ?? '')
   if (next.length < 8) return { error: 'Use at least 8 characters for your new password.' }
-  const record = await prisma.user.findUnique({ where: { id: user.id } })
-  if (!record || !(await verifyPassword(current, record.passwordHash))) return { error: 'Your current password is not right.' }
-  await prisma.user.update({ where: { id: user.id }, data: { passwordHash: await hashPassword(next) } })
-  return { ok: 'Password changed.' }
+  if (next.length > 200) return { error: 'That password is too long.' }
+  if (next !== confirm) return { error: 'The two new passwords don’t match.' }
+  if (next === current) return { error: 'Choose a password that is different from your current one.' }
+  try {
+    const record = await prisma.user.findUnique({ where: { id: user.id } })
+    if (!record || !(await verifyPassword(current, record.passwordHash))) return { error: 'Your current password is not right.' }
+    await prisma.user.update({ where: { id: user.id }, data: { passwordHash: await hashPassword(next) } })
+    // Sign out every other device; this one stays signed in.
+    await endOtherSessions(user.id)
+  } catch (error) {
+    logError({ source: 'api', message: `Password change failed: ${(error as Error).message}`, path: '/account' })
+    return { error: OFFLINE }
+  }
+  revalidatePath('/admin/settings')
+  return { ok: 'Password changed. Other devices have been signed out.' }
 }
 
 export async function deleteAccount(_state: FormState, form: FormData): Promise<FormState> {

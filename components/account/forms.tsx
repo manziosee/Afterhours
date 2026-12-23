@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState } from 'react'
+import { useActionState, useState } from 'react'
 import { useFormStatus } from 'react-dom'
 import { changePassword, deleteAccount, join, login, sendSuggestion, updateProfile, type FormState } from '@/lib/actions/account'
 import { CATEGORIES, categoryMeta } from '@/lib/site'
@@ -82,10 +82,14 @@ export function ProfileForm({ name, bio, favorites, newsletter }: { name: string
 
 export function PasswordForm() {
   const [state, action] = useActionState(changePassword, {})
+  const [show, setShow] = useState(false)
+  const type = show ? 'text' : 'password'
   return (
-    <form action={action} className="account-form">
-      <label>Current password<input name="current" type="password" autoComplete="current-password" required /></label>
-      <label>New password<input name="password" type="password" autoComplete="new-password" required minLength={8} /></label>
+    <form action={action} className="account-form" key={state.ok ? 'done' : 'form'}>
+      <label>Current password<input name="current" type={type} autoComplete="current-password" required /></label>
+      <label>New password<input name="password" type={type} autoComplete="new-password" required minLength={8} maxLength={200} /><small>At least 8 characters. Longer is safer.</small></label>
+      <label>Repeat new password<input name="confirm" type={type} autoComplete="new-password" required minLength={8} maxLength={200} /></label>
+      <label className="form-check"><input type="checkbox" checked={show} onChange={(event) => setShow(event.target.checked)} /> Show passwords</label>
       <Feedback state={state} />
       <Submit pendingText="Changing…">Change password</Submit>
     </form>

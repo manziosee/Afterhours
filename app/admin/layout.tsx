@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import {
-  AlertTriangle, ArrowUpRight, Bell, Compass, Database, FileText, Globe2, Home, LayoutDashboard, Lightbulb, LogOut, MoonStar, Newspaper, Search, Users,
+  AlertTriangle, ArrowUpRight, Bell, Compass, Database, FileText, Globe2, Home, LayoutDashboard, Lightbulb, LogOut, MoonStar, Newspaper, Search, Settings, Users,
 } from 'lucide-react'
 import { requireAdmin } from '@/lib/auth'
 import { dbEnabled, prisma } from '@/lib/db'
@@ -39,7 +39,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <Link href="/admin/suggestions" className="ad-rail-btn" title="Suggestions"><Lightbulb size={18} /></Link>
         <Link href="/admin/errors" className="ad-rail-btn" title="Errors"><Bell size={18} /></Link>
         <span className="ad-rail-spacer" />
-        <Link href="/account" className="ad-rail-avatar" title={admin.email}>{admin.name.charAt(0).toUpperCase()}</Link>
+        <Link href="/admin/settings" className="ad-rail-btn" title="Settings"><Settings size={18} /></Link>
+        <Link href="/admin/settings" className="ad-rail-avatar" title={admin.email}>{admin.name.charAt(0).toUpperCase()}</Link>
       </aside>
 
       <nav className="ad-side" aria-label="Dashboard">
@@ -62,6 +63,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <p className="ad-group">SYSTEM</p>
           <NavLink href="/admin/errors" badge={errors}><AlertTriangle size={16} /> Errors</NavLink>
           <NavLink href="/admin/system"><Database size={16} /> Bandwidth & system</NavLink>
+          <NavLink href="/admin/settings"><Settings size={16} /> Settings</NavLink>
         </Suspense>
       </nav>
 
@@ -74,6 +76,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <div className="ad-top-actions">
             <Link href="/admin/errors" className="ad-icon" aria-label={`${errors} new errors`} title="Errors in the last 24 hours"><Bell size={17} />{errors > 0 && <i />}</Link>
             <ThemeToggle />
+            <Link href="/admin/settings" className="ad-icon" aria-label="Settings" title="Settings"><Settings size={17} /></Link>
             <form action={logout}><button className="ad-icon" type="submit" aria-label="Sign out" title="Sign out"><LogOut size={16} /></button></form>
             <Link href="/" className="ad-primary">View site <ArrowUpRight size={14} /></Link>
           </div>

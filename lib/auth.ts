@@ -48,6 +48,12 @@ export async function destroySession() {
   jar.delete(SESSION_COOKIE)
 }
 
+/** Remove every session for this user except the one making the request. */
+export async function endOtherSessions(userId: string) {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value
+  await prisma.session.deleteMany({ where: { userId, ...(token ? { NOT: { tokenHash: hashToken(token) } } : {}) } })
+}
+
 /** The signed-in user for this request, or null. Cached per request. */
 export const getCurrentUser = cache(async () => {
   if (!dbEnabled) return null

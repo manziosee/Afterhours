@@ -224,3 +224,12 @@
   .ad-search { display: none; }
   .ad-hero-nums { gap: 24px; }
 }
+
+/* Settings */
+.ad-settings .ad-card { margin-bottom: 0; }
+.ad-settings-note { display: flex; align-items: center; gap: 6px; margin: 0 0 14px; }
+.ad-settings-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.admin .account-form input:not([type='checkbox']):not([type='radio']), .admin .account-form textarea { background: var(--ad-soft); border-color: var(--ad-line); color: var(--ad-ink); font-size: 14px; }
+.admin .account-form input:focus, .admin .account-form textarea:focus { border-color: var(--ad-brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ad-brand) 18%, transparent); }
+.admin .form-submit { background: var(--ad-brand); color: #fff; border-radius: 9px; padding: 10px 18px; justify-self: start; }
+.admin .form-favorites span { border-color: var(--ad-line); }

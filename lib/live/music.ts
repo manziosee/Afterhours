@@ -35,7 +35,7 @@ async function previewsFor(ids: string[], country: string) {
 }
 
 async function getAppleChart(kind: 'songs' | 'albums', limit: number, country: ChartCountry = 'us'): Promise<{ updated: string; items: ChartItem[] }> {
-  const data = await fetchJson<{ feed?: { updated: string; results: AppleResult[] } }>(`https://rss.applemarketingtools.com/api/v2/${country}/music/most-played/${limit}/${kind}.json`, 3600)
+  const data = await fetchJson<{ feed?: { updated: string; results: AppleResult[] } }>(`https://rss.marketingtools.apple.com/api/v2/${country}/music/most-played/${limit}/${kind}.json`, 3600)
   const results = data?.feed?.results ?? []
   const previews = kind === 'songs' ? await previewsFor(results.map((result) => result.id), country) : new Map<string, string>()
   return {

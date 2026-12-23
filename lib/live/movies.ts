@@ -179,7 +179,7 @@ type PodcastResult = { id: string; name: string; artistName: string; artworkUrl1
 
 /** Apple Podcasts top shows (US). */
 export async function getTopPodcasts(limit = 10): Promise<MediaRow[]> {
-  const data = await fetchJson<{ feed?: { results: PodcastResult[] } }>(`https://rss.applemarketingtools.com/api/v2/us/podcasts/top/${limit}/podcasts.json`, 3600)
+  const data = await fetchJson<{ feed?: { results: PodcastResult[] } }>(`https://rss.marketingtools.apple.com/api/v2/us/podcasts/top/${limit}/podcasts.json`, 3600)
   return (data?.feed?.results ?? []).map((result, index) => ({
     rank: index + 1,
     id: result.id,

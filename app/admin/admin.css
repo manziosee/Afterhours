@@ -235,3 +235,15 @@
 .admin .form-favorites span { border-color: var(--ad-line); }
 .admin .password-eye { color: var(--ad-mid); }
 .admin .password-eye:hover { color: var(--ad-ink); background: var(--ad-line); }
+
+/* Latest problems */
+.ad-problems { list-style: none; margin: 0; padding: 0; }
+.ad-problems li { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--ad-line); }
+.ad-problems li:last-child { border-bottom: 0; }
+.ad-problems .ad-tag { margin: 1px 0 0; justify-self: start; }
+.ad-problems div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ad-problem-text { font-weight: 600; font-size: 13px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.ad-problem-text:hover { color: var(--ad-brand); }
+.ad-problems small { color: var(--ad-mid); font-size: 12px; }
+.ad-list li > span:nth-child(2) > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad-error-head b { overflow-wrap: anywhere; }

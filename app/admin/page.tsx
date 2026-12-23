@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { Radio } from 'lucide-react'
 import { getRange, TIMEZONE } from '@/lib/admin/range'
 import { getChannels, getCountries, getKpis, getSections, getTopPages, getTotals, series } from '@/lib/admin/queries'
-import { bytes, countryName, dateTime, duration, flag, num, timeAgo } from '@/lib/admin/format'
+import { bytes, countryName, duration, flag, num, timeAgo } from '@/lib/admin/format'
 import { prisma } from '@/lib/db'
 import { BarList, Breakdown, Card, Delta, Empty, sectionColor, StatCard } from '@/components/admin/ui'
 import { LineChart } from '@/components/admin/line-chart'
@@ -26,7 +26,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     getCountries(range, 8),
     getChannels(range),
     prisma.user.findMany({ orderBy: { createdAt: 'desc' }, take: 5, select: { id: true, name: true, email: true, country: true, createdAt: true } }),
-    prisma.errorLog.findMany({ where: { resolved: false }, orderBy: { createdAt: 'desc' }, take: 5 }),
+    prisma.errorLog.groupBy({ by: ['source', 'message'], where: { resolved: false }, _count: { _all: true }, _max: { createdAt: true }, orderBy: { _max: { createdAt: 'desc' } }, take: 5 }),
   ])
 
   const sectionRows = [...sections].sort((a, b) => sectionOrder(a.label) - sectionOrder(b.label))
@@ -130,8 +130,16 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         </Card>
         <Card title="Latest problems" action={<Link className="ad-link" href="/admin/errors">View</Link>}>
           {recentErrors.length ? (
-            <ul className="ad-list">
-              {recentErrors.map((error) => <li key={error.id}><span className={`ad-tag is-${error.source}`}>{({ server: 'Server', api: 'Backend', client: 'Browser', feed: 'Source' } as Record<string, string>)[error.source] ?? error.source}</span><span><b className="ad-clip">{error.message}</b><small>{error.path ?? ''}</small></span><small>{dateTime(error.createdAt)}</small></li>)}
+            <ul className="ad-problems">
+              {recentErrors.map((error) => (
+                <li key={`${error.source}|${error.message}`}>
+                  <span className={`ad-tag is-${error.source}`}>{SOURCE_LABEL[error.source] ?? error.source}</span>
+                  <div>
+                    <Link href={`/admin/errors?source=${error.source}`} className="ad-problem-text" title={error.message}>{error.message}</Link>
+                    <small>{error._count._all > 1 ? `${num(error._count._all)} times · ` : ''}last {timeAgo(error._max.createdAt)}</small>
+                  </div>
+                </li>
+              ))}
             </ul>
           ) : <Empty>Nothing has failed. 🎉</Empty>}
         </Card>
@@ -140,5 +148,6 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   )
 }
 
+const SOURCE_LABEL: Record<string, string> = { server: 'Server', api: 'Backend', client: 'Browser', feed: 'Source' }
 const ORDER = ['Movies', 'Music', 'Sport', 'Entertainment', 'Art', 'Culture', 'Money', 'Home', 'Search', 'Play', 'Other']
 const sectionOrder = (label: string) => (ORDER.indexOf(label) + 1 || 99)

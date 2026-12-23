@@ -136,7 +136,7 @@ type AppleResult = { id: string; name: string; artistName: string; artworkUrl100
 export type BookRow = { rank: number; id: string; title: string; subtitle: string; image: string; link: string; genre?: string }
 
 async function getAppleBooks(path: string, limit: number): Promise<BookRow[]> {
-  const data = await fetchJson<{ feed?: { results: AppleResult[] } }>(`https://rss.applemarketingtools.com/api/v2/us/${path}/${limit}/${path.startsWith('audio') ? 'audio-books' : 'books'}.json`, 3600)
+  const data = await fetchJson<{ feed?: { results: AppleResult[] } }>(`https://rss.marketingtools.apple.com/api/v2/us/${path}/${limit}/${path.startsWith('audio') ? 'audio-books' : 'books'}.json`, 3600)
   return (data?.feed?.results ?? []).map((result, index) => ({
     rank: index + 1,
     id: result.id,

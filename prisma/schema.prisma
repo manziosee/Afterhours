@@ -1,0 +1,216 @@
+// Afterhours database. Postgres in every environment (Vercel Postgres / Neon / Prisma Postgres / Supabase).
+// Change a model, then run `pnpm db:migrate --name what-changed` to create a migration.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../lib/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ── Accounts ────────────────────────────────────────────────────────────────
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String    @map("password_hash")
+  bio          String?
+  country      String?
+  favorites    String[]  @default([])
+  newsletter   Boolean   @default(true)
+  loginCount   Int       @default(0) @map("login_count")
+  lastLoginAt  DateTime? @map("last_login_at")
+  lastSeenAt   DateTime? @map("last_seen_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  sessions    Session[]
+  logins      LoginEvent[]
+  suggestions Suggestion[]
+
+  @@map("users")
+}
+
+model Session {
+  id         String   @id @default(cuid())
+  tokenHash  String   @unique @map("token_hash")
+  userId     String   @map("user_id")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ip         String?
+  country    String?
+  userAgent  String?  @map("user_agent")
+  createdAt  DateTime @default(now()) @map("created_at")
+  expiresAt  DateTime @map("expires_at")
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+/// Every sign-up, sign-in (good or bad) and sign-out.
+model LoginEvent {
+  id        String   @id @default(cuid())
+  kind      String // register | login | failed | logout
+  email     String
+  userId    String?  @map("user_id")
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  ip        String?
+  country   String?
+  userAgent String?  @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([email, createdAt])
+  @@map("login_events")
+}
+
+model NewsletterSubscriber {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email       String   @unique
+  consentedAt DateTime @default(now()) @map("consented_at") @db.Timestamptz(6)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  source      String   @default("website")
+
+  @@map("newsletter_subscribers")
+}
+
+// ── Audience ────────────────────────────────────────────────────────────────
+
+/// One row per page a person opens. Filled by the tracker in the browser.
+model PageView {
+  id           String   @id
+  visitorId    String   @map("visitor_id")
+  sessionId    String   @map("session_id")
+  userId       String?  @map("user_id")
+  path         String
+  title        String?
+  section      String
+  referrer     String?
+  referrerHost String?  @map("referrer_host")
+  channel      String // Direct | Search | Social | Shared link | Other sites | Internal
+  utmSource    String?  @map("utm_source")
+  utmMedium    String?  @map("utm_medium")
+  utmCampaign  String?  @map("utm_campaign")
+  country      String?
+  city         String?
+  device       String?
+  browser      String?
+  os           String?
+  bytes        Int      @default(0)
+  loadMs       Int?     @map("load_ms")
+  durationMs   Int?     @map("duration_ms")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([section, createdAt])
+  @@index([path])
+  @@index([visitorId])
+  @@map("page_views")
+}
+
+/// Clicks out to publishers, share buttons, browser errors.
+model Event {
+  id         String   @id @default(cuid())
+  type       String // outbound | share | client_error
+  visitorId  String?  @map("visitor_id")
+  path       String?
+  target     String?
+  targetHost String?  @map("target_host")
+  label      String?
+  country    String?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([type, createdAt])
+  @@map("events")
+}
+
+model SearchQuery {
+  id         String   @id @default(cuid())
+  query      String
+  normalized String
+  results    Int      @default(0)
+  visitorId  String?  @map("visitor_id")
+  userId     String?  @map("user_id")
+  country    String?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([normalized])
+  @@map("search_queries")
+}
+
+// ── Feedback ────────────────────────────────────────────────────────────────
+
+model Suggestion {
+  id        String   @id @default(cuid())
+  name      String?
+  email     String?
+  userId    String?  @map("user_id")
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  category  String   @default("Idea")
+  message   String
+  page      String?
+  status    String   @default("new") // new | planned | done | dismissed
+  adminNote String?  @map("admin_note")
+  country   String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([status, createdAt])
+  @@map("suggestions")
+}
+
+// ── System ──────────────────────────────────────────────────────────────────
+
+model ErrorLog {
+  id        String   @id @default(cuid())
+  source    String // server | client | feed | api
+  message   String
+  detail    String?
+  path      String?
+  digest    String?
+  resolved  Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([source, createdAt])
+  @@map("error_logs")
+}
+
+/// Each time the site pulls a news feed from a publisher.
+model FeedFetch {
+  id         String   @id @default(cuid())
+  source     String
+  section    String
+  url        String
+  ok         Boolean
+  status     Int?
+  bytes      Int      @default(0)
+  durationMs Int      @map("duration_ms")
+  items      Int      @default(0)
+  newItems   Int      @default(0) @map("new_items")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([source, createdAt])
+  @@map("feed_fetches")
+}
+
+/// Every headline the site has picked up, first time it was seen.
+model NewsItem {
+  id          String    @id @default(cuid())
+  link        String    @unique
+  title       String
+  source      String
+  section     String
+  image       String?
+  publishedAt DateTime? @map("published_at")
+  firstSeenAt DateTime  @default(now()) @map("first_seen_at")
+
+  @@index([firstSeenAt])
+  @@index([source])
+  @@map("news_items")
+}

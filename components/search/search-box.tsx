@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ArrowUpRight, Newspaper, Search } from 'lucide-react'
 import type { SearchHit, SearchResponse } from '@/lib/search'
 import { When } from '@/components/live/when'
+import { track } from '@/lib/analytics/client'
 
 const ORDER: SearchHit['type'][] = ['Team', 'League', 'Movie', 'Artist', 'Story', 'Page']
 const LABEL: Record<SearchHit['type'], string> = { Team: 'Teams', League: 'Leagues', Movie: 'Films', Artist: 'Music artists', Story: 'Stories', Page: 'Pages' }
@@ -28,14 +29,19 @@ export function SearchBox({ initial = '' }: { initial?: string }) {
     if (term.length < 2) { setData(empty); setLoading(false); return }
     setLoading(true)
     const controller = new AbortController()
+    let logTimer: ReturnType<typeof setTimeout> | undefined
     const timer = setTimeout(() => {
       fetch(`/api/search?q=${encodeURIComponent(term)}`, { signal: controller.signal })
         .then((response) => response.json())
-        .then((json: SearchResponse) => setData({ ...empty, ...json }))
+        .then((json: SearchResponse) => {
+          setData({ ...empty, ...json })
+          // Log the search once the person stops typing and has the results in front of them.
+          logTimer = setTimeout(() => track('search', { query: term, results: json.results.length + json.topics.length + json.news.length + (json.knowledge ? 1 : 0) }), 1500)
+        })
         .catch(() => {})
         .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     }, 260)
-    return () => { clearTimeout(timer); controller.abort() }
+    return () => { clearTimeout(timer); clearTimeout(logTimer); controller.abort() }
   }, [query])
 
   const { results, knowledge, topics, news } = data

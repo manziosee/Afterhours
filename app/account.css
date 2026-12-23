@@ -1,0 +1,52 @@
+/* Join, sign in, account and suggestion pages */
+.account-page { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(28px, 5vw, 80px); padding: 40px 8vw 90px; align-items: start; }
+.account-intro h1 { font-size: clamp(52px, 7vw, 104px); line-height: .88; letter-spacing: -.07em; margin: 18px 0; font-weight: 850; }
+.account-intro h1 em { font-family: Georgia, serif; font-weight: 400; color: var(--accent); letter-spacing: -.05em; }
+.account-intro p { color: var(--mid); font-size: 17px; line-height: 1.55; max-width: 34ch; }
+.account-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 26px; }
+.account-actions form { display: contents; }
+.account-link { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 40px; padding: 10px 16px; cursor: pointer; }
+.account-link:hover { border-color: var(--ink); }
+.account-stack { display: grid; gap: 18px; }
+.account-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: clamp(20px, 3vw, 34px); }
+.account-card h2 { margin: 0 0 18px; font-size: 20px; letter-spacing: -.03em; }
+.account-danger { border-color: color-mix(in srgb, #d6336c 35%, var(--line)); }
+.account-switch { margin: 18px 0 0; font-size: 14px; color: var(--mid); }
+.account-switch a { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+.account-form { display: grid; gap: 16px; }
+.account-form > label, .form-row > label { display: grid; gap: 7px; font-size: 13px; font-weight: 650; }
+.account-form small { color: var(--mid); font-weight: 450; }
+.account-form input:not([type='checkbox']):not([type='radio']), .account-form textarea {
+  width: 100%; font: inherit; font-size: 16px; font-weight: 450; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; outline: none; transition: border-color .15s, box-shadow .15s;
+}
+.account-form textarea { resize: vertical; min-height: 90px; }
+.account-form input:focus, .account-form textarea:focus { border-color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 12%, transparent); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-check { display: flex !important; align-items: center; gap: 10px; font-weight: 500 !important; }
+.form-check input { width: 18px; height: 18px; accent-color: var(--ink); }
+.form-favorites { border: 0; padding: 0; margin: 0; }
+.form-favorites legend { font-size: 13px; font-weight: 650; margin-bottom: 9px; }
+.form-favorites > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.form-favorites label { position: relative; cursor: pointer; }
+.form-favorites input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.form-favorites span { display: inline-block; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 40px; border: 1px solid var(--line); transition: background .15s, color .15s, border-color .15s; }
+.form-favorites input:checked + span { background: var(--accent, var(--ink)); border-color: var(--accent, var(--ink)); color: #fff; }
+.form-favorites input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+.form-submit { display: inline-flex; justify-content: center; align-items: center; gap: 8px; font: inherit; font-size: 14px; font-weight: 700; color: var(--paper); background: var(--ink); border: 0; border-radius: 40px; padding: 13px 22px; cursor: pointer; transition: opacity .15s, transform .15s; }
+.form-submit:hover { transform: translateY(-1px); }
+.form-submit:disabled { opacity: .6; cursor: progress; transform: none; }
+.form-submit.is-danger { background: #c92a52; color: #fff; }
+.form-feedback { margin: 0; font-size: 14px; font-weight: 600; padding: 10px 14px; border-radius: 10px; }
+.form-feedback.has-error { color: #b4234a; background: color-mix(in srgb, #d6336c 10%, transparent); }
+.form-feedback.is-ok { color: #157a42; background: color-mix(in srgb, #1f9d55 12%, transparent); }
+.suggest-done { display: grid; gap: 10px; justify-items: start; }
+.suggest-done strong { font-size: 22px; letter-spacing: -.03em; }
+.suggest-done p { margin: 0 0 8px; color: var(--mid); }
+
+.header-avatar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: var(--paper); font-weight: 800; font-size: 15px; }
+
+@media (max-width: 860px) {
+  .account-page { grid-template-columns: 1fr; padding: 24px 5vw 70px; }
+  .form-row { grid-template-columns: 1fr; }
+}

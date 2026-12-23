@@ -1,3 +1,4 @@
+import { recordFeed } from '@/lib/server/news-log'
 import { fetchJson, mergeNews, type NewsItem } from './fetch'
 
 import { LEAGUE_ORDER, LEAGUES, type Game, type LeagueKey, type Team } from './leagues'
@@ -94,8 +95,10 @@ export async function getPremierLeagueTable(): Promise<{ season: string; rows: S
 type EspnArticle = { headline: string; description?: string; published: string; links?: { web?: { href?: string } }; images?: Array<{ url: string }> }
 
 export async function getEspnNews(path: string, source: string): Promise<NewsItem[]> {
-  const data = await fetchJson<{ articles?: EspnArticle[] }>(`${BASE}/${path}/news?limit=25`, 600)
-  return (data?.articles ?? [])
+  const url = `${BASE}/${path}/news?limit=25`
+  const started = Date.now()
+  const data = await fetchJson<{ articles?: EspnArticle[] }>(url, 600)
+  const items = (data?.articles ?? [])
     .filter((article) => article.links?.web?.href)
     .map((article) => ({
       title: article.headline,
@@ -105,6 +108,8 @@ export async function getEspnNews(path: string, source: string): Promise<NewsIte
       summary: article.description,
       source,
     }))
+  recordFeed({ url, source, ok: Boolean(data), bytes: data ? JSON.stringify(data).length : 0, durationMs: Date.now() - started, items })
+  return items
 }
 
 const MARKET_WORDS = /\b(transfer|trade[sd]?|trading|sign(s|ed|ing)?|deal|contract|extension|loan|bid|fee|target|swap|free agen\w*|waive[sd]?|acquire[sd]?|release[sd]?|move to|joins?|linked)\b/i

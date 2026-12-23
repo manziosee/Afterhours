@@ -14,6 +14,8 @@ export function SiteFooter() {
         <Link href="/play">PLAY</Link>
         <Link href="/this-week">THIS WEEK</Link>
         <Link href="/search">SEARCH</Link>
+        <Link href="/suggest">SUGGEST</Link>
+        <Link href="/join">JOIN</Link>
       </nav>
       <InstallButton />
       <span>© <CurrentYear /> AFTERHOURS STUDIO</span>

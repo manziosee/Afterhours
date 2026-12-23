@@ -1,4 +1,5 @@
 import { XMLParser } from 'fast-xml-parser'
+import { recordFeed, recordSourceFailure } from '@/lib/server/news-log'
 
 const UA = 'Mozilla/5.0 (compatible; AfterhoursBot/1.0; +https://github.com/manziosee/Afterhours)'
 
@@ -6,21 +7,34 @@ const UA = 'Mozilla/5.0 (compatible; AfterhoursBot/1.0; +https://github.com/manz
 export async function fetchJson<T>(url: string, revalidate = 300): Promise<T | null> {
   try {
     const response = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' }, next: { revalidate }, signal: AbortSignal.timeout(8000) })
-    if (!response.ok) return null
+    if (!response.ok) {
+      if (response.status >= 500 || response.status === 403 || response.status === 429) recordSourceFailure(url, response.status)
+      return null
+    }
     return (await response.json()) as T
-  } catch {
+  } catch (error) {
+    recordSourceFailure(url, undefined, (error as Error).message)
     return null
   }
 }
 
-export async function fetchText(url: string, revalidate = 600): Promise<string | null> {
+type TextResult = { text: string | null; status?: number; durationMs: number; error?: string }
+
+async function fetchTextDetailed(url: string, revalidate: number): Promise<TextResult> {
+  const started = Date.now()
   try {
     const response = await fetch(url, { headers: { 'User-Agent': UA }, next: { revalidate }, signal: AbortSignal.timeout(8000) })
-    if (!response.ok) return null
-    return await response.text()
-  } catch {
-    return null
+    if (!response.ok) return { text: null, status: response.status, durationMs: Date.now() - started }
+    return { text: await response.text(), status: response.status, durationMs: Date.now() - started }
+  } catch (error) {
+    return { text: null, durationMs: Date.now() - started, error: (error as Error).message }
   }
+}
+
+export async function fetchText(url: string, revalidate = 600): Promise<string | null> {
+  const result = await fetchTextDetailed(url, revalidate)
+  if (result.text === null && (result.error || (result.status ?? 0) >= 500)) recordSourceFailure(url, result.status, result.error)
+  return result.text
 }
 
 export type NewsItem = {
@@ -91,14 +105,19 @@ function pickImage(item: Record<string, unknown>): string | undefined {
   return undefined
 }
 
-export async function getRss(url: string, source: string, limit = 12, revalidate = 900): Promise<NewsItem[]> {
-  const xml = await fetchText(url, revalidate)
-  if (!xml) return []
+export async function getRss(url: string, source: string, limit = 12, revalidate = 900, collect = true): Promise<NewsItem[]> {
+  const fetched = await fetchTextDetailed(url, revalidate)
+  const xml = fetched.text
+  const bytes = xml ? Buffer.byteLength(xml) : 0
+  if (!xml) {
+    recordFeed({ url, source, ok: false, status: fetched.status, bytes, durationMs: fetched.durationMs, items: [], error: fetched.error })
+    return []
+  }
   try {
     const doc = parser.parse(xml)
     const rawItems = doc?.rss?.channel?.item ?? doc?.feed?.entry ?? []
     const items = (Array.isArray(rawItems) ? rawItems : [rawItems]) as Array<Record<string, unknown>>
-    return items.slice(0, limit).map((item) => {
+    const news = items.slice(0, limit).map((item) => {
       const link = typeof item.link === 'string' ? item.link : (item.link as Record<string, string>)?.['@_href'] ?? ''
       const date = String(item.pubDate ?? item.published ?? item.updated ?? '')
       return {
@@ -110,7 +129,10 @@ export async function getRss(url: string, source: string, limit = 12, revalidate
         source,
       }
     }).filter((item) => item.title && item.link.startsWith('http'))
-  } catch {
+    if (collect) recordFeed({ url, source, ok: true, status: fetched.status, bytes, durationMs: fetched.durationMs, items: news })
+    return news
+  } catch (error) {
+    recordFeed({ url, source, ok: false, status: fetched.status, bytes, durationMs: fetched.durationMs, items: [], error: `Could not read the feed: ${(error as Error).message}` })
     return []
   }
 }

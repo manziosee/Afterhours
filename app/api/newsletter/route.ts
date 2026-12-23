@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { db } from '@/lib/db'
-import { newsletterSubscribers } from '@/lib/db/schema'
+import { prisma } from '@/lib/db'
+import { logError } from '@/lib/server/log'
 
 const signupSchema = z.object({
   email: z.string().trim().email().max(254),
@@ -31,12 +31,11 @@ export async function POST(request: Request) {
   }
 
   try {
-    await db.insert(newsletterSubscribers)
-      .values({ email: parsed.data.email.toLowerCase(), source: 'website' })
-      .onConflictDoNothing({ target: newsletterSubscribers.email })
-
+    const email = parsed.data.email.toLowerCase()
+    await prisma.newsletterSubscriber.upsert({ where: { email }, update: {}, create: { email, source: 'website' } })
     return NextResponse.json({ message: 'You’re on the list. Thanks for being here.' })
-  } catch {
+  } catch (error) {
+    logError({ source: 'api', message: `Newsletter signup failed: ${(error as Error).message}`, path: '/api/newsletter' })
     return NextResponse.json({ message: 'We couldn’t save your signup just now. Please try again.' }, { status: 503 })
   }
 }

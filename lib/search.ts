@@ -102,7 +102,7 @@ export async function searchTopics(raw: string, limit = 9): Promise<Topic[]> {
 export async function globalSearch(raw: string): Promise<SearchResponse> {
   const query = raw.trim()
   if (query.length < 2) return { query, results: [], topics: [], news: [] }
-  const [results, topics, news] = await Promise.all([search(query), searchTopics(query), getGoogleNews(query, 10, 600)])
+  const [results, topics, news] = await Promise.all([search(query), searchTopics(query), getGoogleNews(query, 10, 600, false)])
   const [knowledge, ...rest] = topics
   return { query, results, knowledge, topics: rest, news }
 }

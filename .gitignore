@@ -27,3 +27,4 @@ yarn-error.log*
 next-env.d.ts
 # allow the example env file
 !.env.example
+lib/generated/

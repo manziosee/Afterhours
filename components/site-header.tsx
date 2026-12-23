@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Menu, MoonStar, Search, X } from 'lucide-react'
 import { ThemeToggle } from './theme-toggle'
+import { AccountButton } from './account/account-button'
 import { CATEGORIES, categoryHref, categoryMeta, type Category } from '@/lib/site'
 
 export function SiteHeader({ active }: { active?: Category }) {
@@ -22,7 +23,7 @@ export function SiteHeader({ active }: { active?: Category }) {
       <div className="header-actions">
         <Link className="icon-button header-search" href="/search" aria-label="Search"><Search size={18} /></Link>
         <ThemeToggle />
-        <Link className="header-cta" href="/#newsletter">Join the edit</Link>
+        <AccountButton />
         <button type="button" className="icon-button menu-trigger" aria-expanded={open} aria-controls="main-nav" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((value) => !value)}>{open ? <X size={20} /> : <Menu size={20} />}</button>
       </div>
     </header>

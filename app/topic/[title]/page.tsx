@@ -40,7 +40,7 @@ export default async function TopicPage({ params }: Props) {
   if (!topic) notFound()
   const name = baseName(topic.title)
   const isList = topic.type === 'disambiguation'
-  const [news, related, onSite] = await Promise.all([isList ? Promise.resolve([]) : getGoogleNews(newsQuery(topic.title), 9, 900), searchTopics(name, 9), search(name)])
+  const [news, related, onSite] = await Promise.all([isList ? Promise.resolve([]) : getGoogleNews(newsQuery(topic.title), 9, 900, false), searchTopics(name, 9), search(name)])
   const others = related.filter((item) => item.title !== topic.title).slice(0, 8)
   const href = topicHref(topic.title)
   const image = topic.originalimage && (topic.originalimage.width ?? 0) <= 2400 ? topic.originalimage.source : topic.thumbnail?.source

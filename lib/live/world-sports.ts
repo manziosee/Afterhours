@@ -10,8 +10,9 @@ export type WorldMatch = { league: string; home: Side; away: Side; state: State;
 export type WorldSport = { key: string; sport: string; emoji: string; matches: WorldMatch[]; news: NewsItem[] }
 
 /** Latest headlines for any topic, from Google News. Titles end in " - Publisher". */
-export async function getGoogleNews(query: string, limit = 8, revalidate = 900): Promise<NewsItem[]> {
-  const items = await getRss(`https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=en-US&gl=US&ceid=US:en`, 'Google News', limit, revalidate)
+/** `collect: false` for visitor searches, so their queries are not stored as collected headlines. */
+export async function getGoogleNews(query: string, limit = 8, revalidate = 900, collect = true): Promise<NewsItem[]> {
+  const items = await getRss(`https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=en-US&gl=US&ceid=US:en`, 'Google News', limit, revalidate, collect)
   return items.map((item) => {
     const split = item.title.lastIndexOf(' - ')
     return split > 0 ? { ...item, title: item.title.slice(0, split), source: item.title.slice(split + 3), summary: undefined } : { ...item, summary: undefined }

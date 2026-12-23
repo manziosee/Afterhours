@@ -17,7 +17,7 @@ Hand-written stories, plus live data that keeps itself up to date.
   <a href="https://vercel.com"><img alt="Deploy on Vercel" src="https://img.shields.io/badge/Deploy-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" /></a>
 </p>
 
-<a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmanziosee%2FAfterhours&env=TMDB_API_KEY,DATABASE_URL,NEXT_PUBLIC_SITE_URL&envDescription=All%20optional%20%E2%80%94%20see%20README">
+<a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmanziosee%2FAfterhours&env=DATABASE_URL,ADMIN_EMAILS,CRON_SECRET&envDescription=Postgres%20URL%2C%20admin%20emails%20and%20a%20cron%20secret%20%E2%80%94%20see%20README">
   <img src="https://vercel.com/button" alt="Deploy with Vercel" />
 </a>
 
@@ -135,13 +135,41 @@ pnpm build && pnpm start
 
 ## 🔐 Environment variables
 
-All optional. Copy `.env.example` to `.env.local`:
+Copy `.env.example` to `.env`. The site runs without any of them; accounts and the dashboard need the database.
 
 | Variable | What it does |
 | :-- | :-- |
+| `DATABASE_URL` | Postgres connection string (Neon, Supabase, Prisma Postgres…). Stores accounts, visits, searches, suggestions, errors and collected headlines. |
+| `DIRECT_URL` | Optional non-pooled connection used only for migrations. |
+| `ADMIN_EMAILS` | Comma-separated emails allowed into `/admin`. |
+| `ADMIN_TIMEZONE` | Timezone for "today" on the dashboard. Default `Africa/Kigali`. |
+| `CRON_SECRET` | Random string that protects the nightly clean-up job. |
 | `NEXT_PUBLIC_SITE_URL` | Your public domain, used for the sitemap, canonical links and share images. Detected automatically on Vercel. |
 | `TMDB_API_KEY` | Free key from [themoviedb.org](https://www.themoviedb.org/settings/api). Turns on **Coming soon to cinemas**, **where to watch**, cast and YouTube trailers on film pages. |
-| `DATABASE_URL` | Postgres connection string for newsletter signups (`newsletter_subscribers` table). |
+
+## 📊 Accounts & admin dashboard
+
+- **`/join`, `/login`, `/account`**: readers create an account (name, favourite sections, newsletter), sign in, edit their profile, change their password or delete their account. The header's **Join the edit** button becomes their initial once signed in.
+- **`/suggest`**: anyone can send an idea, a request or a bug report.
+- **`/admin`**: only for emails in `ADMIN_EMAILS`. Sign up at `/join` with that email and you land on the dashboard.
+
+| Dashboard page | What it shows |
+| :-- | :-- |
+| Home | Visitors today vs yesterday by the hour, people reading right now, totals, and page views, visitors, sign-ups and searches for today / yesterday / 7 / 30 / 90 days against the period before |
+| What people read | Movies, Music, Sport… up to Money, every page and story with reading time, and what each country reads most |
+| Audience & shares | Countries, cities, devices, browsers, how people found the site, share-button clicks and visits from shared links (WhatsApp, X, Facebook, Telegram, copied links) |
+| Users & logins | Every member, sortable (newest, last sign-in, last seen, most sign-ins, name), search, every sign-in and failed attempt, CSV export |
+| Searches | Top searches, searches that found nothing, the latest searches |
+| Suggestions | Messages from `/suggest`, with status (new, planned, done, dismissed) and private notes |
+| News & sources | New headlines per hour and minute, each publisher feed's health and speed, and which publishers readers click through to |
+| Errors | Server crashes, backend failures, browser errors and sources that didn't answer, grouped, with details |
+| Bandwidth & system | Data served to readers, data pulled from feeds, page load time, database size, setup checklist |
+
+Tracking is first-party: a small script sends each page view to `/api/track` (no cookies, bots ignored). Country and city come from Vercel's location headers, so they show on the deployed site, not locally.
+
+### Database
+
+The schema lives in [`prisma/schema.prisma`](prisma/schema.prisma). `pnpm build` runs `prisma migrate deploy` before building whenever a database is set, so **pushing to GitHub deploys the backend and updates the database**. After changing the schema locally run `pnpm db:migrate --name what-changed` and commit the new folder in `prisma/migrations/`. `pnpm db:studio` opens a table browser.
 
 ## ✍️ Publishing a story
 
@@ -187,6 +215,10 @@ app/
   music/artist/[id]/       Artist pages with song previews
   charts/[country]/        Apple Music charts by country
   play/ · this-week/ · year/[year]/ · search/
+  join/ · login/ · account/ · suggest/   Accounts and suggestions
+  admin/                   Admin dashboard (home, content, audience, users, searches, suggestions, news, errors, system)
+  api/track/               Page views, clicks, shares, searches and browser errors
+  api/cron/cleanup/        Nightly clean-up (vercel.json)
   api/scores/ · api/search/  Live scores and site search endpoints
   pwa-icon/[size]/         App icons for installing the site
   icon.svg · apple-icon    App icons
@@ -194,7 +226,11 @@ components/
   live/                    Scoreboard, news, posters, charts, gallery
   home/ · story/           Page sections, share bar, reading progress
 content/stories/           Markdown stories
+prisma/                    Database schema and migrations
 lib/
+  db/ · auth.ts            Prisma client, passwords and sessions
+  admin/ · analytics/      Dashboard queries and traffic classification
+  actions/                 Server actions (join, sign in, account, suggestions, admin)
   live/                    Data fetchers (sports, teams, matches, F1/UFC/tennis, movies, music, art, culture, RSS)
   game.ts · search.ts      Daily Poster Reveal game and site search
   follows.ts               "My teams" (saved in the browser)
@@ -204,8 +240,10 @@ lib/
 ## ▲ Deploying to Vercel
 
 1. Click **Deploy with Vercel** above, or import the repo at [vercel.com/new](https://vercel.com/new). Next.js is detected automatically.
-2. Optionally add `TMDB_API_KEY`, `DATABASE_URL` and `NEXT_PUBLIC_SITE_URL`.
-3. Once it's live, submit `https://<your-domain>/sitemap.xml` in **Google Search Console**.
+2. Add a Postgres database: Vercel project → **Storage** → **Create database** (Neon or Prisma Postgres) → connect it to the project. This sets `DATABASE_URL` for you.
+3. Add `ADMIN_EMAILS` (your email) and `CRON_SECRET` under **Settings → Environment Variables**, then **Redeploy**. Optionally add `TMDB_API_KEY`.
+4. Open `/join`, sign up with your admin email, and you are taken to `/admin`.
+5. Once it's live, submit `https://<your-domain>/sitemap.xml` in **Google Search Console**.
 
 ## 🙏 Credits
 

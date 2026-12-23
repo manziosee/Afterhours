@@ -4,8 +4,10 @@ import { Geist, Geist_Mono } from 'next/font/google'
 import type { Metadata, Viewport } from 'next'
 import { site } from '@/lib/site'
 import { themeScript } from '@/components/theme-toggle'
+import { Tracker } from '@/components/analytics/tracker'
 import './globals.css'
 import './features.css'
+import './account.css'
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-geist-sans' })
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
@@ -47,6 +49,7 @@ export default function RootLayout({
       </head>
       <body className="font-sans antialiased">
         {children}
+        <Tracker />
         {process.env.NODE_ENV === 'production' && <><Analytics /><SpeedInsights /></>}
       </body>
     </html>

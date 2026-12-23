@@ -2,7 +2,7 @@ import { createHash, randomBytes, scrypt as scryptCallback, timingSafeEqual } fr
 import { promisify } from 'node:util'
 import { cache } from 'react'
 import { cookies } from 'next/headers'
-import { notFound, redirect } from 'next/navigation'
+import { redirect } from 'next/navigation'
 import { dbEnabled, prisma } from '@/lib/db'
 import type { RequestInfo } from '@/lib/server/request-info'
 
@@ -74,15 +74,22 @@ export type CurrentUser = NonNullable<Awaited<ReturnType<typeof getCurrentUser>>
 // ── Admin ───────────────────────────────────────────────────────────────────
 
 /** Admins are listed by email in ADMIN_EMAILS (comma separated). They sign up like anyone else. */
+/** Accepts ADMIN_EMAILS or ADMIN_EMAIL, separated by commas, semicolons or spaces, with or without quotes. */
+export function adminEmails() {
+  return `${process.env.ADMIN_EMAILS ?? ''},${process.env.ADMIN_EMAIL ?? ''}`
+    .split(/[\s,;]+/)
+    .map((value) => value.replace(/^["'<]+|["'>]+$/g, '').trim().toLowerCase())
+    .filter((value) => value.includes('@'))
+}
+
 export function isAdminEmail(email: string | null | undefined) {
   if (!email) return false
-  const admins = (process.env.ADMIN_EMAILS ?? '').split(',').map((value) => value.trim().toLowerCase()).filter(Boolean)
-  return admins.includes(email.toLowerCase())
+  return adminEmails().includes(email.trim().toLowerCase())
 }
 
 export async function requireAdmin() {
   const user = await getCurrentUser()
   if (!user) redirect('/login?next=/admin')
-  if (!isAdminEmail(user.email)) notFound()
+  if (!isAdminEmail(user.email)) redirect('/account?admin=denied')
   return user
 }

@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from 'react'
 import { useFormStatus } from 'react-dom'
+import { Eye, EyeOff } from 'lucide-react'
 import { changePassword, deleteAccount, join, login, sendSuggestion, updateProfile, type FormState } from '@/lib/actions/account'
 import { CATEGORIES, categoryMeta } from '@/lib/site'
 
@@ -14,6 +15,19 @@ function Feedback({ state }: { state: FormState }) {
   if (state.error) return <p className="form-feedback has-error" role="alert">{state.error}</p>
   if (state.ok) return <p className="form-feedback is-ok" role="status">{state.ok}</p>
   return null
+}
+
+/** Password field with an eye button to show or hide what was typed. */
+function PasswordInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
+  const [visible, setVisible] = useState(false)
+  return (
+    <span className="password-field">
+      <input {...props} type={visible ? 'text' : 'password'} />
+      <button type="button" className="password-eye" onClick={() => setVisible((value) => !value)} aria-label={visible ? 'Hide password' : 'Show password'} aria-pressed={visible} title={visible ? 'Hide password' : 'Show password'}>
+        {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+      </button>
+    </span>
+  )
 }
 
 function Trap() {
@@ -43,7 +57,7 @@ export function JoinForm({ next }: { next?: string }) {
       <input type="hidden" name="next" value={next ?? ''} />
       <label>Your name<input name="name" autoComplete="name" required maxLength={80} defaultValue={state.fields?.name} /></label>
       <label>Email<input name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={state.fields?.email} /></label>
-      <label>Password<input name="password" type="password" autoComplete="new-password" required minLength={8} /><small>At least 8 characters.</small></label>
+      <label>Password<PasswordInput name="password" autoComplete="new-password" required minLength={8} maxLength={200} /><small>At least 8 characters.</small></label>
       <Favorites />
       <label className="form-check"><input type="checkbox" name="newsletter" defaultChecked /> Send me the weekly edit by email</label>
       <Trap />
@@ -59,7 +73,7 @@ export function LoginForm({ next }: { next?: string }) {
     <form action={action} className="account-form">
       <input type="hidden" name="next" value={next ?? ''} />
       <label>Email<input name="email" type="email" autoComplete="email" required defaultValue={state.fields?.email} /></label>
-      <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
+      <label>Password<PasswordInput name="password" autoComplete="current-password" required /></label>
       <Feedback state={state} />
       <Submit pendingText="Signing in…">Sign in</Submit>
     </form>
@@ -82,14 +96,11 @@ export function ProfileForm({ name, bio, favorites, newsletter }: { name: string
 
 export function PasswordForm() {
   const [state, action] = useActionState(changePassword, {})
-  const [show, setShow] = useState(false)
-  const type = show ? 'text' : 'password'
   return (
     <form action={action} className="account-form" key={state.ok ? 'done' : 'form'}>
-      <label>Current password<input name="current" type={type} autoComplete="current-password" required /></label>
-      <label>New password<input name="password" type={type} autoComplete="new-password" required minLength={8} maxLength={200} /><small>At least 8 characters. Longer is safer.</small></label>
-      <label>Repeat new password<input name="confirm" type={type} autoComplete="new-password" required minLength={8} maxLength={200} /></label>
-      <label className="form-check"><input type="checkbox" checked={show} onChange={(event) => setShow(event.target.checked)} /> Show passwords</label>
+      <label>Current password<PasswordInput name="current" autoComplete="current-password" required /></label>
+      <label>New password<PasswordInput name="password" autoComplete="new-password" required minLength={8} maxLength={200} /><small>At least 8 characters. Longer is safer.</small></label>
+      <label>Repeat new password<PasswordInput name="confirm" autoComplete="new-password" required minLength={8} maxLength={200} /></label>
       <Feedback state={state} />
       <Submit pendingText="Changing…">Change password</Submit>
     </form>

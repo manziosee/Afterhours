@@ -233,3 +233,5 @@
 .admin .account-form input:focus, .admin .account-form textarea:focus { border-color: var(--ad-brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ad-brand) 18%, transparent); }
 .admin .form-submit { background: var(--ad-brand); color: #fff; border-radius: 9px; padding: 10px 18px; justify-self: start; }
 .admin .form-favorites span { border-color: var(--ad-line); }
+.admin .password-eye { color: var(--ad-mid); }
+.admin .password-eye:hover { color: var(--ad-ink); background: var(--ad-line); }

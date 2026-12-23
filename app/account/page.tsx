@@ -9,10 +9,10 @@ import { logout } from '@/lib/actions/account'
 
 export const metadata: Metadata = { title: 'Your account', robots: { index: false, follow: false } }
 
-export default async function AccountPage({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ welcome?: string; admin?: string }> }) {
   const user = await getCurrentUser()
   if (!user) redirect('/login?next=/account')
-  const { welcome } = await searchParams
+  const { welcome, admin } = await searchParams
   const since = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' }).format(user.createdAt)
   return (
     <PageShell crumbs={[{ name: 'Home', href: '/' }, { name: 'Account', href: '/account' }]}>
@@ -21,6 +21,11 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           <span className="section-kicker">{welcome ? 'YOU’RE IN — WELCOME' : `MEMBER SINCE ${since.toUpperCase()}`}</span>
           <h1>Hi, <em>{user.name.split(' ')[0]}.</em></h1>
           <p>{user.email}</p>
+          {admin === 'denied' && (
+            <p className="form-feedback has-error" role="alert">
+              This account is not an admin yet. In Vercel, add <b>{user.email}</b> to <code>ADMIN_EMAILS</code> (Settings → Environment Variables, Production ticked), then redeploy and sign in again.
+            </p>
+          )}
           <div className="account-actions">
             {isAdminEmail(user.email) && <Link className="form-submit" href="/admin"><LayoutDashboard size={15} /> Open the dashboard</Link>}
             <Link className="account-link" href="/suggest">Suggest something</Link>

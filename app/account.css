@@ -22,6 +22,11 @@
 }
 .account-form textarea { resize: vertical; min-height: 90px; }
 .account-form input:focus, .account-form textarea:focus { border-color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 12%, transparent); }
+.password-field { position: relative; display: block; }
+.account-form .password-field input { padding-right: 48px !important; }
+.password-eye { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 9px; background: none; color: var(--mid); cursor: pointer; }
+.password-eye:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.password-eye:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .form-check { display: flex !important; align-items: center; gap: 10px; font-weight: 500 !important; }
 .form-check input { width: 18px; height: 18px; accent-color: var(--ink); }

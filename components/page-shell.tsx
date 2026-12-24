@@ -19,7 +19,7 @@ export function PageShell({ active, accent, crumbs, children }: { active?: Categ
         {crumbs.map((crumb, index) => (
           <span key={crumb.name}>
             {index > 0 && <span aria-hidden="true">/</span>}
-            {crumb.href && index < crumbs.length - 1 ? <Link href={crumb.href}>{crumb.name}</Link> : <span>{crumb.name}</span>}
+            {crumb.href && index < crumbs.length - 1 ? <Link href={crumb.href} prefetch={false}>{crumb.name}</Link> : <span>{crumb.name}</span>}
           </span>
         ))}
       </nav>

@@ -70,7 +70,11 @@ export function sharpImage(url: string | undefined, width = 1200): string | unde
   const src = url.replace(/&amp;|&#038;/g, '&')
   // The Guardian signs resized URLs, but the same crop is published unsigned at fixed sizes.
   const guardian = src.match(/^https:\/\/i\.guim\.co\.uk\/img\/media\/([^/]+)\/([^/]+)\//)
-  if (guardian) return `https://media.guim.co.uk/${guardian[1]}/${guardian[2]}/1000.jpg`
+  if (guardian) {
+    // 1000.jpg only exists when the crop is at least 1000px wide; smaller crops are served at their own width.
+    const cropWidth = Number(guardian[2].split('_')[2])
+    return cropWidth && cropWidth < 1000 ? `https://media.guim.co.uk/${guardian[1]}/${guardian[2]}/master/${cropWidth}.jpg` : `https://media.guim.co.uk/${guardian[1]}/${guardian[2]}/1000.jpg`
+  }
   try {
     const parsed = new URL(src)
     if (parsed.hostname === 'cdn.sanity.io') {

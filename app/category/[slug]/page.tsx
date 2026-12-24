@@ -61,7 +61,7 @@ export default async function CategoryPage({ params }: RouteProps) {
       <SiteHeader active={category} />
       <section className="category-hero">
         <div>
-          <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><span>{category}</span></nav>
+          <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/" prefetch={false}>Home</Link><span>/</span><span>{category}</span></nav>
           <h1>{meta.headline[0]}<br /><em>{meta.headline[1]}</em></h1>
           <p>{meta.blurb}</p>
           <span className="category-count font-mono"><i />{stories.length} {stories.length === 1 ? 'STORY' : 'STORIES'} IN {category.toUpperCase()}</span>

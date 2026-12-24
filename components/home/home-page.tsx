@@ -30,12 +30,12 @@ export function HomePage({ stories, rightNow }: { stories: StorySummary[]; right
       {rightNow}
 
       <section className="quick-links section-wrap" aria-label="Daily features">
-        <Link href="/play" className="quick-tile tile-play"><Gamepad2 size={22} /><strong>Poster Reveal</strong><span>Today&apos;s movie game — guess the film from a blurred poster.</span></Link>
-        <Link href="/this-week" className="quick-tile"><CalendarDays size={22} /><strong>This week</strong><span>The week in film, music, sport and the internet.</span></Link>
-        <Link href="/box-office" className="quick-tile"><Ticket size={22} /><strong>Box office</strong><span>The weekend top 10 and every weekend of the year.</span></Link>
-        <Link href="/charts/rw" className="quick-tile"><Globe2 size={22} /><strong>World charts</strong><span>Top songs in Rwanda, Kenya, Nigeria, the UK and more.</span></Link>
-        <Link href={`/year/${new Date().getUTCFullYear()}`} className="quick-tile"><Clapperboard size={22} /><strong>Year in review</strong><span>The biggest films and most-read stories of the year.</span></Link>
-        <Link href="/search" className="quick-tile"><Search size={22} /><strong>Search</strong><span>Find any team, film, artist or story.</span></Link>
+        <Link prefetch={false} href="/play" className="quick-tile tile-play"><Gamepad2 size={22} /><strong>Poster Reveal</strong><span>Today&apos;s movie game — guess the film from a blurred poster.</span></Link>
+        <Link prefetch={false} href="/this-week" className="quick-tile"><CalendarDays size={22} /><strong>This week</strong><span>The week in film, music, sport and the internet.</span></Link>
+        <Link prefetch={false} href="/box-office" className="quick-tile"><Ticket size={22} /><strong>Box office</strong><span>The weekend top 10 and every weekend of the year.</span></Link>
+        <Link prefetch={false} href="/charts/rw" className="quick-tile"><Globe2 size={22} /><strong>World charts</strong><span>Top songs in Rwanda, Kenya, Nigeria, the UK and more.</span></Link>
+        <Link prefetch={false} href={`/year/${new Date().getUTCFullYear()}`} className="quick-tile"><Clapperboard size={22} /><strong>Year in review</strong><span>The biggest films and most-read stories of the year.</span></Link>
+        <Link prefetch={false} href="/search" className="quick-tile"><Search size={22} /><strong>Search</strong><span>Find any team, film, artist or story.</span></Link>
       </section>
 
       <section className="scenes section-wrap" aria-labelledby="scenes-title">
@@ -46,7 +46,7 @@ export function HomePage({ stories, rightNow }: { stories: StorySummary[]; right
             const inCategory = stories.filter((story) => story.category === category)
             const lead = inCategory[0]
             return (
-              <Link key={category} href={categoryHref(category)} className="scene-card" style={{ '--accent': meta.accent } as React.CSSProperties}>
+              <Link key={category} href={categoryHref(category)} prefetch={false} className="scene-card" style={{ '--accent': meta.accent } as React.CSSProperties}>
                 {lead && <img src={lead.image} alt="" loading="lazy" />}
                 <span className="scene-count font-mono">{inCategory.length.toString().padStart(2, '0')} STORIES</span>
                 <div><h3>{category}</h3><p>{meta.blurb}</p></div>

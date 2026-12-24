@@ -40,10 +40,10 @@ export function ArticleView({ story, related }: { story: StoryEntry; related: St
   return (
     <main className="article-page" style={{ '--accent': meta.accent } as React.CSSProperties}>
       <ReadingProgress color={meta.accent} />
-      <header className="article-header"><Link className="article-brand" href="/"><MoonStar size={17} /> AFTERHOURS<span>.</span></Link><Link className="article-back" href="/#dispatches"><ArrowLeft size={15} /> ALL STORIES</Link></header>
+      <header className="article-header"><Link className="article-brand" href="/" prefetch={false}><MoonStar size={17} /> AFTERHOURS<span>.</span></Link><Link className="article-back" href="/#dispatches"><ArrowLeft size={15} /> ALL STORIES</Link></header>
       <article>
         <div className="article-intro">
-          <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><Link href={categoryHref(story.data.category)}>{story.data.category}</Link></nav>
+          <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/" prefetch={false}>Home</Link><span>/</span><Link href={categoryHref(story.data.category)}>{story.data.category}</Link></nav>
           <div className="article-meta font-mono">
             <Link href={categoryHref(story.data.category)} className="category-chip"><i />{story.data.category}</Link>
             <span>{story.data.format}</span>
@@ -78,7 +78,7 @@ export function ArticleView({ story, related }: { story: StoryEntry; related: St
           <Link className="more-link" href={categoryHref(story.data.category)}>MORE {story.data.category.toUpperCase()} <ArrowUpRight size={14} /></Link>
         </section>
       )}
-      <footer className="article-footer"><Link href="/">AFTERHOURS<span>.</span></Link><span>INDEPENDENT BY NATURE · OPEN LATE BY DESIGN</span><Link href="/#newsletter">GET IN THE LOOP</Link></footer>
+      <footer className="article-footer"><Link href="/" prefetch={false}>AFTERHOURS<span>.</span></Link><span>INDEPENDENT BY NATURE · OPEN LATE BY DESIGN</span><Link href="/#newsletter">GET IN THE LOOP</Link></footer>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />
     </main>
   )

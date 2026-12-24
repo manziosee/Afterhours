@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { adminEmails } from '@/lib/auth'
 import { dbEnabled, prisma } from '@/lib/db'
+import { emailKeyStatus } from '@/lib/server/email'
 
 /** Quick setup check. Reports counts only, never emails or secrets. */
 export async function GET() {
@@ -15,7 +16,7 @@ export async function GET() {
     }
   }
   return NextResponse.json(
-    { database, adminEmailsConfigured: admins.length, adminAccounts, cronSecret: Boolean(process.env.CRON_SECRET), environment: process.env.VERCEL_ENV ?? 'local', commit: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? null },
+    { database, adminEmailsConfigured: admins.length, adminAccounts, cronSecret: Boolean(process.env.CRON_SECRET), emailKey: emailKeyStatus(), emailFromSet: Boolean(process.env.EMAIL_FROM?.trim()), environment: process.env.VERCEL_ENV ?? 'local', commit: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? null },
     { headers: { 'Cache-Control': 'no-store' } },
   )
 }

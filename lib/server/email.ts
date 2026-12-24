@@ -5,8 +5,12 @@ import { logError } from './log'
  * Email through Resend (https://resend.com). Set RESEND_API_KEY, and EMAIL_FROM once your domain is verified,
  * e.g. "Afterhours <hello@yourdomain.com>". Without a verified domain Resend only delivers to your own address.
  */
-export const emailEnabled = () => Boolean(process.env.RESEND_API_KEY)
-const FROM = () => process.env.EMAIL_FROM || 'Afterhours <onboarding@resend.dev>'
+/** The key as pasted into Vercel, forgiving stray spaces, quotes or a "Bearer " prefix. */
+export const resendKey = () => (process.env.RESEND_API_KEY ?? '').trim().replace(/^["']|["']$/g, '').replace(/^Bearer\s+/i, '').trim()
+export const emailEnabled = () => Boolean(resendKey())
+/** For the status page: never the key itself, only whether it looks like a Resend key. */
+export const emailKeyStatus = () => (!resendKey() ? 'missing' : /^re_[A-Za-z0-9_]{20,}$/.test(resendKey()) ? 'set' : 'looks-wrong')
+const FROM = () => (process.env.EMAIL_FROM ?? '').trim().replace(/^["']|["']$/g, '') || 'Afterhours <onboarding@resend.dev>'
 
 export type Email = { to: string | string[]; subject: string; html: string; text?: string; replyTo?: string; headers?: Record<string, string> }
 
@@ -15,13 +19,15 @@ export async function sendEmail(email: Email): Promise<{ ok: boolean; error?: st
   try {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+      headers: { Authorization: `Bearer ${resendKey()}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ from: FROM(), to: email.to, subject: email.subject, html: email.html, text: email.text, reply_to: email.replyTo, headers: email.headers }),
       signal: AbortSignal.timeout(15_000),
     })
     if (!response.ok) {
       const detail = await response.text().catch(() => '')
       logError({ source: 'api', message: `Email could not be sent (HTTP ${response.status})`, detail: detail.slice(0, 1000), path: 'resend' })
+      if (response.status === 401 || response.status === 403 && /api key/i.test(detail)) return { ok: false, error: 'Resend says the API key is invalid. In Resend → API Keys, create a new key, paste it into RESEND_API_KEY in Vercel (nothing else: no quotes or spaces), then redeploy.' }
+      if (response.status === 403) return { ok: false, error: `Resend refused the sender or recipient. Until you verify a domain, Resend only delivers to your own Resend login email, from onboarding@resend.dev. (${detail.slice(0, 160)})` }
       return { ok: false, error: `The email service refused it (HTTP ${response.status}). ${detail.slice(0, 200)}` }
     }
     return { ok: true }
@@ -40,7 +46,7 @@ export async function sendBatch(emails: Email[]) {
     try {
       const response = await fetch('https://api.resend.com/emails/batch', {
         method: 'POST',
-        headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+        headers: { Authorization: `Bearer ${resendKey()}`, 'Content-Type': 'application/json' },
         body: JSON.stringify(chunk.map((email) => ({ from: FROM(), to: email.to, subject: email.subject, html: email.html, text: email.text, headers: email.headers }))),
         signal: AbortSignal.timeout(30_000),
       })

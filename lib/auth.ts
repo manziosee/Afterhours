@@ -61,7 +61,7 @@ export const getCurrentUser = cache(async () => {
   if (!token) return null
   try {
     const session = await prisma.session.findUnique({ where: { tokenHash: hashToken(token) }, include: { user: true } })
-    if (!session || session.expiresAt < new Date()) return null
+    if (!session || session.expiresAt < new Date() || session.user.blockedAt) return null
     const { passwordHash: _passwordHash, ...user } = session.user
     return user
   } catch {
@@ -87,9 +87,14 @@ export function isAdminEmail(email: string | null | undefined) {
   return adminEmails().includes(email.trim().toLowerCase())
 }
 
+/** Admins are the emails in ADMIN_EMAILS (owners, can't be removed from the dashboard) plus members made admin in the dashboard. */
+export function isAdmin(user: { email: string; role?: string | null } | null | undefined) {
+  return Boolean(user && (isAdminEmail(user.email) || user.role === 'admin'))
+}
+
 export async function requireAdmin() {
   const user = await getCurrentUser()
   if (!user) redirect('/login?next=/admin')
-  if (!isAdminEmail(user.email)) redirect('/account?admin=denied')
+  if (!isAdmin(user)) redirect('/account?admin=denied')
   return user
 }

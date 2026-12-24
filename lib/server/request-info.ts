@@ -4,6 +4,8 @@ export type RequestInfo = {
   ip: string | null
   country: string | null
   city: string | null
+  latitude: number | null
+  longitude: number | null
   userAgent: string | null
   device: string
   browser: string
@@ -31,6 +33,11 @@ export function parseUserAgent(ua: string) {
   return { device, browser, os }
 }
 
+const coordinate = (value: string | null, max: number) => {
+  const n = value ? Number(value) : NaN
+  return Number.isFinite(n) && Math.abs(n) <= max ? n : null
+}
+
 /** Who is asking: IP, Vercel's geo headers and a parsed user agent. */
 export async function getRequestInfo(): Promise<RequestInfo> {
   const h = await headers()
@@ -43,6 +50,8 @@ export async function getRequestInfo(): Promise<RequestInfo> {
     ip: ip || null,
     country: h.get('x-vercel-ip-country') || null,
     city: decodedCity,
+    latitude: coordinate(h.get('x-vercel-ip-latitude'), 90),
+    longitude: coordinate(h.get('x-vercel-ip-longitude'), 180),
     userAgent: userAgent?.slice(0, 400) ?? null,
     ...parseUserAgent(userAgent ?? ''),
     isBot: !userAgent || BOT.test(userAgent),

@@ -5,11 +5,11 @@ import { getRange } from '@/lib/admin/range'
 import { getKpis, series } from '@/lib/admin/queries'
 import { countryName, dateTime, flag, num, timeAgo } from '@/lib/admin/format'
 import { spanLabel } from '@/lib/admin/span'
-import { isAdminEmail } from '@/lib/auth'
+import { isAdminEmail, requireAdmin } from '@/lib/auth'
 import { parseUserAgent } from '@/lib/server/request-info'
 import { prisma } from '@/lib/db'
 import type { Prisma } from '@/lib/generated/prisma/client'
-import { signOutUser } from '@/lib/actions/admin'
+import { setUserBlocked, setUserRole, signOutUser } from '@/lib/actions/admin'
 import { Card, Empty, PageTitle, StatCard } from '@/components/admin/ui'
 import { RangePicker } from '@/components/admin/range-picker'
 
@@ -36,6 +36,7 @@ type Params = { range?: string; sort?: string; q?: string; page?: string; kind?:
 
 export default async function UsersPage({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams
+  const me = await requireAdmin()
   const range = getRange(params.range)
   const sort = params.sort && params.sort in SORTS ? params.sort : 'newest'
   const kind = params.kind && params.kind in KINDS ? params.kind : 'all'
@@ -60,7 +61,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageTitle title="Users & logins" description="Everyone who joined, when they last signed in, and every sign-in attempt.">
+      <PageTitle title="Users & logins" description="Everyone who joined, when they last signed in, and every sign-in attempt. Make someone an admin or block an account from the list.">
         <a className="ad-button" href="/admin/export/users"><Download size={14} /> Users CSV</a>
         <a className="ad-button" href="/admin/export/newsletter"><Download size={14} /> Newsletter CSV</a>
       </PageTitle>
@@ -99,7 +100,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                   <td>
                     <span className="ad-person">
                       <span className="ad-avatar">{user.name.charAt(0).toUpperCase()}</span>
-                      <span><b>{user.name}{isAdminEmail(user.email) && <span className="ad-tag is-admin">admin</span>}</b><small>{user.email}</small><small>{flag(user.country)} {countryName(user.country)}{user.newsletter ? ' · newsletter' : ''}</small></span>
+                      <span><b>{user.name}{isAdminEmail(user.email) ? <span className="ad-tag is-admin" title="Set in ADMIN_EMAILS">owner</span> : user.role === 'admin' ? <span className="ad-tag is-admin">admin</span> : null}{user.blockedAt && <span className="ad-tag is-failed">blocked</span>}</b><small>{user.email}</small><small>{flag(user.country)} {countryName(user.country)}{user.newsletter ? ' · newsletter' : ''}</small></span>
                     </span>
                   </td>
                   <td title={dateTime(user.createdAt)}>{timeAgo(user.createdAt)}</td>
@@ -107,7 +108,17 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                   <td>{timeAgo(user.lastSeenAt)}</td>
                   <td>{num(user.loginCount)}</td>
                   <td><small>{user.favorites.join(', ') || '—'}</small></td>
-                  <td>{user._count.sessions > 0 && <form action={signOutUser}><input type="hidden" name="id" value={user.id} /><button className="ad-link" type="submit" title={`${user._count.sessions} active session(s)`}>Sign out</button></form>}</td>
+                  <td>
+                    <div className="ad-row-actions">
+                      {user._count.sessions > 0 && <form action={signOutUser}><input type="hidden" name="id" value={user.id} /><button className="ad-link" type="submit" title={`${user._count.sessions} active session(s)`}>Sign out</button></form>}
+                      {user.id !== me.id && !isAdminEmail(user.email) && !user.blockedAt && (
+                        <form action={setUserRole}><input type="hidden" name="id" value={user.id} /><input type="hidden" name="role" value={user.role === 'admin' ? 'member' : 'admin'} /><button className="ad-link" type="submit">{user.role === 'admin' ? 'Remove admin' : 'Make admin'}</button></form>
+                      )}
+                      {user.id !== me.id && !isAdminEmail(user.email) && (
+                        <form action={setUserBlocked}><input type="hidden" name="id" value={user.id} /><input type="hidden" name="block" value={user.blockedAt ? '0' : '1'} /><button className={`ad-link ${user.blockedAt ? '' : 'is-danger'}`} type="submit" title={user.blockedAt ? '' : 'Signs them out, hides their comments and stops them signing in'}>{user.blockedAt ? 'Unblock' : 'Block'}</button></form>
+                      )}
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>

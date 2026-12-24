@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { dbEnabled, prisma } from '@/lib/db'
+import { maybeSendWeeklyReport } from '@/lib/server/alerts'
 
-/** Nightly clean-up (see vercel.json). Vercel sends `Authorization: Bearer $CRON_SECRET`. */
+/** Nightly clean-up (see vercel.json), plus the Monday report email. Vercel sends `Authorization: Bearer $CRON_SECRET`. */
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET
   if (!secret || request.headers.get('authorization') !== `Bearer ${secret}`) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -14,5 +15,6 @@ export async function GET(request: Request) {
     prisma.pageView.deleteMany({ where: { createdAt: { lt: days(400) } } }),
     prisma.event.deleteMany({ where: { createdAt: { lt: days(400) } } }),
   ])
-  return NextResponse.json({ feeds: feeds.count, errors: errors.count, sessions: sessions.count, views: views.count, events: events.count })
+  const weeklyReport = await maybeSendWeeklyReport().catch(() => false)
+  return NextResponse.json({ weeklyReport, feeds: feeds.count, errors: errors.count, sessions: sessions.count, views: views.count, events: events.count })
 }

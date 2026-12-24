@@ -4,10 +4,14 @@ import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { dbEnabled, prisma } from '@/lib/db'
-import { createSession, destroySession, endOtherSessions, getCurrentUser, hashPassword, isAdminEmail, verifyPassword } from '@/lib/auth'
+import { createSession, destroySession, endOtherSessions, getCurrentUser, hashPassword, isAdmin, isAdminEmail, verifyPassword } from '@/lib/auth'
 import { getRequestInfo } from '@/lib/server/request-info'
-import { logError } from '@/lib/server/log'
-import { CATEGORIES } from '@/lib/site'
+import { background, logError } from '@/lib/server/log'
+import { absoluteUrl, CATEGORIES } from '@/lib/site'
+import { button, emailEnabled, escapeHtml, layout, sendEmail } from '@/lib/server/email'
+import { createHash, randomBytes } from 'node:crypto'
+
+const sha256 = (value: string) => createHash('sha256').update(value).digest('hex')
 
 export type FormState = { error?: string; ok?: string; fields?: Record<string, string> }
 
@@ -60,24 +64,26 @@ export async function login(_state: FormState, form: FormData): Promise<FormStat
   if (!dbEnabled) return { error: OFFLINE, fields }
   if (!email || !password) return { error: 'Enter your email and password.', fields }
   const info = await getRequestInfo()
+  let signedIn: { email: string; role: string } | null = null
   try {
     const since = new Date(Date.now() - 15 * 60_000)
     const failures = await prisma.loginEvent.count({ where: { kind: 'failed', createdAt: { gte: since }, OR: [{ email }, ...(info.ip ? [{ ip: info.ip }] : [])] } })
     if (failures >= 8) return { error: 'Too many attempts. Wait 15 minutes and try again.', fields }
 
     const user = await prisma.user.findUnique({ where: { email } })
+    if (user?.blockedAt) return { error: 'This account has been blocked. Contact us if you think this is a mistake.', fields }
     if (!user || !(await verifyPassword(password, user.passwordHash))) {
       await prisma.loginEvent.create({ data: { kind: 'failed', email, userId: user?.id, ip: info.ip, country: info.country, userAgent: info.userAgent } })
       return { error: 'That email and password don’t match.', fields }
     }
-    await prisma.user.update({ where: { id: user.id }, data: { loginCount: { increment: 1 }, lastLoginAt: new Date(), lastSeenAt: new Date() } })
+    signedIn = await prisma.user.update({ where: { id: user.id }, data: { loginCount: { increment: 1 }, lastLoginAt: new Date(), lastSeenAt: new Date() } })
     await prisma.loginEvent.create({ data: { kind: 'login', email, userId: user.id, ip: info.ip, country: info.country, userAgent: info.userAgent } })
     await createSession(user.id, info)
   } catch (error) {
     logError({ source: 'api', message: `Sign-in failed: ${(error as Error).message}`, path: '/login' })
     return { error: OFFLINE, fields }
   }
-  redirect(safeNext(form.get('next'), isAdminEmail(email) ? '/admin' : '/account'))
+  redirect(safeNext(form.get('next'), isAdmin(signedIn) ? '/admin' : '/account'))
 }
 
 export async function logout() {
@@ -160,7 +166,7 @@ export async function sendSuggestion(_state: FormState, form: FormData): Promise
   try {
     const recent = await prisma.suggestion.count({ where: { createdAt: { gte: new Date(Date.now() - 3_600_000) }, ...(user ? { userId: user.id } : { country: info.country, email: parsed.data.email || null }) } })
     if (recent >= 10) return { error: 'Thanks — we have plenty from you this hour. Try again later.', fields }
-    await prisma.suggestion.create({
+    const created = await prisma.suggestion.create({
       data: {
         category: parsed.data.category,
         message: parsed.data.message,
@@ -171,9 +177,65 @@ export async function sendSuggestion(_state: FormState, form: FormData): Promise
         country: info.country,
       },
     })
+    background(async () => (await import('@/lib/server/alerts')).alertSuggestion(created))
   } catch (error) {
     logError({ source: 'api', message: `Suggestion failed: ${(error as Error).message}`, path: '/suggest' })
     return { error: OFFLINE, fields }
   }
   return { ok: 'Thank you! Your suggestion reached the team.' }
+}
+
+// ── Forgot password ─────────────────────────────────────────────────────────
+
+const RESET_MINUTES = 60
+
+export async function requestPasswordReset(_state: FormState, form: FormData): Promise<FormState> {
+  const email = String(form.get('email') ?? '').trim().toLowerCase()
+  const fields = { email }
+  if (!dbEnabled) return { error: OFFLINE, fields }
+  if (!z.string().email().safeParse(email).success) return { error: 'Enter the email you joined with.', fields }
+  const sentMessage = { ok: `If ${email} has an account, a link to choose a new password is on its way. It works for ${RESET_MINUTES} minutes. Check your spam folder too.` }
+  if (!emailEnabled()) return { error: 'Password reset by email isn’t switched on yet. Please contact the team through the Suggest page.', fields }
+  try {
+    const user = await prisma.user.findUnique({ where: { email } })
+    if (!user || user.blockedAt) return sentMessage
+    const recent = await prisma.passwordReset.count({ where: { userId: user.id, createdAt: { gte: new Date(Date.now() - 3_600_000) } } })
+    if (recent >= 3) return sentMessage
+    const token = randomBytes(32).toString('base64url')
+    await prisma.passwordReset.create({ data: { userId: user.id, tokenHash: sha256(token), expiresAt: new Date(Date.now() + RESET_MINUTES * 60_000) } })
+    const link = absoluteUrl(`/reset?token=${token}`)
+    const result = await sendEmail({
+      to: email,
+      subject: 'Choose a new Afterhours password',
+      html: layout('Choose a new password', `<h1 style="font-size:24px;margin:0 0 12px">Hi ${escapeHtml(user.name.split(' ')[0])},</h1><p>Someone (hopefully you) asked to reset the password for this account. Click below to choose a new one. The link works once, for the next ${RESET_MINUTES} minutes.</p><p style="margin:24px 0">${button(link, 'Choose a new password')}</p><p style="font-size:13px;color:#686865">If you didn't ask for this, ignore this email — your password won't change.</p>`),
+      text: `Choose a new Afterhours password: ${link}\n\nThe link works once, for ${RESET_MINUTES} minutes. If you didn't ask for this, ignore this email.`,
+    })
+    if (!result.ok) return { error: 'We couldn’t send the email just now. Please try again in a few minutes.', fields }
+  } catch (error) {
+    logError({ source: 'api', message: `Password reset request failed: ${(error as Error).message}`, path: '/forgot' })
+    return { error: OFFLINE, fields }
+  }
+  return sentMessage
+}
+
+export async function resetPassword(_state: FormState, form: FormData): Promise<FormState> {
+  const token = String(form.get('token') ?? '')
+  const password = String(form.get('password') ?? '')
+  const confirm = String(form.get('confirm') ?? '')
+  if (password.length < 8) return { error: 'Use at least 8 characters for your new password.' }
+  if (password.length > 200) return { error: 'That password is too long.' }
+  if (password !== confirm) return { error: 'The two passwords don’t match.' }
+  const reset = token ? await prisma.passwordReset.findUnique({ where: { tokenHash: sha256(token) }, include: { user: true } }) : null
+  if (!reset || reset.usedAt || reset.expiresAt < new Date() || reset.user.blockedAt) {
+    return { error: 'This link has expired or was already used. Ask for a new one.' }
+  }
+  const info = await getRequestInfo()
+  await prisma.$transaction([
+    prisma.user.update({ where: { id: reset.userId }, data: { passwordHash: await hashPassword(password), loginCount: { increment: 1 }, lastLoginAt: new Date() } }),
+    prisma.passwordReset.updateMany({ where: { userId: reset.userId, usedAt: null }, data: { usedAt: new Date() } }),
+    prisma.session.deleteMany({ where: { userId: reset.userId } }),
+    prisma.loginEvent.create({ data: { kind: 'login', email: reset.user.email, userId: reset.userId, ip: info.ip, country: info.country, userAgent: info.userAgent } }),
+  ])
+  await createSession(reset.userId, info)
+  redirect(isAdmin(reset.user) ? '/admin/settings?reset=1' : '/account?reset=1')
 }

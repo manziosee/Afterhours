@@ -21,13 +21,17 @@ export function logError(entry: { source: 'server' | 'client' | 'feed' | 'api'; 
   if ((recent.get(key) ?? 0) > now - 10 * 60_000) return
   recent.set(key, now)
   if (recent.size > 500) recent.clear()
-  background(() => prisma.errorLog.create({
-    data: {
-      source: entry.source,
-      message: entry.message.slice(0, 500),
-      detail: entry.detail?.slice(0, 4000) ?? null,
-      path: entry.path?.slice(0, 500) ?? null,
-      digest: entry.digest ?? null,
-    },
-  }))
+  background(async () => {
+    await prisma.errorLog.create({
+      data: {
+        source: entry.source,
+        message: entry.message.slice(0, 500),
+        detail: entry.detail?.slice(0, 4000) ?? null,
+        path: entry.path?.slice(0, 500) ?? null,
+        digest: entry.digest ?? null,
+      },
+    })
+    // Email the admins about problems with the site itself (throttled to one an hour).
+    if (entry.source !== 'feed' && !entry.message.startsWith('Newsletter batch failed')) await (await import('./alerts')).alertError(entry)
+  })
 }

@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import { getCurrentUser, isAdminEmail } from '@/lib/auth'
+import { getCurrentUser, isAdmin } from '@/lib/auth'
 import { prisma } from '@/lib/db'
 
 const cell = (value: unknown) => {
@@ -11,7 +11,7 @@ const csv = (rows: Array<Record<string, unknown>>, columns: string[]) => [column
 
 export async function GET(_request: Request, { params }: { params: Promise<{ kind: string }> }) {
   const user = await getCurrentUser()
-  if (!user || !isAdminEmail(user.email)) notFound()
+  if (!user || !isAdmin(user)) notFound()
   const { kind } = await params
   let body: string
   if (kind === 'users') {

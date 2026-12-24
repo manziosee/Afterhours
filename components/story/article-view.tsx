@@ -5,6 +5,7 @@ import type { StoryEntry } from '@/lib/content'
 import { absoluteUrl, categoryHref, categoryMeta, site } from '@/lib/site'
 import { ReadingProgress } from './reading-progress'
 import { ShareBar } from './share-button'
+import { StoryEngage } from './story-engage'
 
 export function ArticleView({ story, related }: { story: StoryEntry; related: StoryEntry[] }) {
   const url = absoluteUrl(`/stories/${story.slug}`)
@@ -58,6 +59,7 @@ export function ArticleView({ story, related }: { story: StoryEntry; related: St
           {story.data.tags.length > 0 && <ul className="article-tags" aria-label="Topics">{story.data.tags.map((tag) => <li key={tag}>#{tag.replace(/\s+/g, '')}</li>)}</ul>}
           <div className="article-end-share"><p>Enjoyed this? Pass it to a friend — that&apos;s how good things travel.</p><ShareBar url={url} title={story.title} /></div>
         </div>
+        <StoryEngage story={{ slug: story.slug, title: story.title, image: story.data.image || undefined, category: story.data.category }} />
       </article>
       <section className="article-newsletter"><div><span className="section-kicker">DON&apos;T MISS THE NEXT ONE</span><h2>Get the weekly <em>edit.</em></h2><p>The best of movies, music, sport and nights out — once a week, no noise.</p></div><NewsletterForm /></section>
       {related.length > 0 && (

@@ -3,7 +3,7 @@
 import { useActionState, useState } from 'react'
 import { useFormStatus } from 'react-dom'
 import { Eye, EyeOff } from 'lucide-react'
-import { changePassword, deleteAccount, join, login, sendSuggestion, updateProfile, type FormState } from '@/lib/actions/account'
+import { changePassword, deleteAccount, join, login, requestPasswordReset, resetPassword, sendSuggestion, updateProfile, type FormState } from '@/lib/actions/account'
 import { CATEGORIES, categoryMeta } from '@/lib/site'
 
 function Submit({ children, pendingText, danger }: { children: React.ReactNode; pendingText: string; danger?: boolean }) {
@@ -74,6 +74,7 @@ export function LoginForm({ next }: { next?: string }) {
       <input type="hidden" name="next" value={next ?? ''} />
       <label>Email<input name="email" type="email" autoComplete="email" required defaultValue={state.fields?.email} /></label>
       <label>Password<PasswordInput name="password" autoComplete="current-password" required /></label>
+      <a className="form-forgot" href="/forgot">Forgot your password?</a>
       <Feedback state={state} />
       <Submit pendingText="Signing in…">Sign in</Submit>
     </form>
@@ -140,6 +141,32 @@ export function SuggestionForm({ name, email, page }: { name?: string; email?: s
       <Trap />
       <Feedback state={state} />
       <Submit pendingText="Sending…">Send suggestion</Submit>
+    </form>
+  )
+}
+
+export function ForgotForm() {
+  const [state, action] = useActionState(requestPasswordReset, {})
+  if (state.ok) return <div className="suggest-done"><strong>Check your inbox.</strong><p>{state.ok}</p><a href="/login" className="form-submit">Back to sign in</a></div>
+  return (
+    <form action={action} className="account-form">
+      <label>Email<input name="email" type="email" autoComplete="email" required defaultValue={state.fields?.email} /></label>
+      <Feedback state={state} />
+      <Submit pendingText="Sending…">Email me a link</Submit>
+    </form>
+  )
+}
+
+export function ResetForm({ token }: { token: string }) {
+  const [state, action] = useActionState(resetPassword, {})
+  return (
+    <form action={action} className="account-form">
+      <input type="hidden" name="token" value={token} />
+      <label>New password<PasswordInput name="password" autoComplete="new-password" required minLength={8} maxLength={200} /><small>At least 8 characters. Longer is safer.</small></label>
+      <label>Repeat new password<PasswordInput name="confirm" autoComplete="new-password" required minLength={8} maxLength={200} /></label>
+      <Feedback state={state} />
+      {state.error?.includes('expired') && <a className="form-forgot" href="/forgot">Ask for a new link</a>}
+      <Submit pendingText="Saving…">Save new password</Submit>
     </form>
   )
 }

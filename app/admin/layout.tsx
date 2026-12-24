@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import {
-  AlertTriangle, ArrowUpRight, Bell, Compass, Database, FileText, Globe2, Home, LayoutDashboard, Lightbulb, LogOut, MoonStar, Newspaper, Search, Settings, Users,
+  AlertTriangle, ArrowUpRight, Bell, BookOpen, Mail, Compass, Database, FileText, Globe2, Home, LayoutDashboard, Lightbulb, LogOut, MessageSquare, MoonStar, Radio, Newspaper, Search, Settings, Users,
 } from 'lucide-react'
 import { requireAdmin } from '@/lib/auth'
 import { dbEnabled, prisma } from '@/lib/db'
@@ -18,7 +18,7 @@ async function counts() {
   try {
     const [suggestions, errors] = await Promise.all([
       prisma.suggestion.count({ where: { status: 'new' } }),
-      prisma.errorLog.count({ where: { resolved: false, createdAt: { gte: new Date(Date.now() - 86_400_000) } } }),
+      prisma.errorLog.count({ where: { resolved: false, NOT: { source: 'feed' }, createdAt: { gte: new Date(Date.now() - 86_400_000) } } }),
     ])
     return { suggestions, errors }
   } catch {
@@ -52,13 +52,17 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <Suspense>
           <p className="ad-group">GENERAL</p>
           <NavLink href="/admin"><LayoutDashboard size={16} /> Home</NavLink>
+          <NavLink href="/admin/live"><Radio size={16} /> Live now</NavLink>
           <NavLink href="/admin/content"><FileText size={16} /> What people read</NavLink>
           <NavLink href="/admin/audience"><Globe2 size={16} /> Audience & shares</NavLink>
           <p className="ad-group">PEOPLE</p>
           <NavLink href="/admin/users"><Users size={16} /> Users & logins</NavLink>
           <NavLink href="/admin/searches"><Search size={16} /> Searches</NavLink>
           <NavLink href="/admin/suggestions" badge={suggestions}><Lightbulb size={16} /> Suggestions</NavLink>
-          <p className="ad-group">NEWS</p>
+          <NavLink href="/admin/comments"><MessageSquare size={16} /> Comments</NavLink>
+          <p className="ad-group">PUBLISH</p>
+          <NavLink href="/admin/stories"><BookOpen size={16} /> Stories</NavLink>
+          <NavLink href="/admin/newsletter"><Mail size={16} /> Newsletter</NavLink>
           <NavLink href="/admin/news"><Newspaper size={16} /> News & sources</NavLink>
           <p className="ad-group">SYSTEM</p>
           <NavLink href="/admin/errors" badge={errors}><AlertTriangle size={16} /> Errors</NavLink>

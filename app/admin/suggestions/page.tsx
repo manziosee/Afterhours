@@ -3,7 +3,8 @@ import Link from 'next/link'
 import { Trash2 } from 'lucide-react'
 import { countryName, dateTime, flag, num } from '@/lib/admin/format'
 import { prisma } from '@/lib/db'
-import { deleteSuggestion, updateSuggestion } from '@/lib/actions/admin'
+import { deleteSuggestion, replySuggestion, updateSuggestion } from '@/lib/actions/admin'
+import { ActionForm } from '@/components/admin/action-form'
 import { Card, Empty, PageTitle } from '@/components/admin/ui'
 
 export const metadata: Metadata = { title: 'Suggestions' }
@@ -38,6 +39,16 @@ export default async function SuggestionsPage({ searchParams }: { searchParams: 
               </div>
               <p className="ad-suggestion-text">{item.message}</p>
               <p className="ad-suggestion-who">{item.name ?? 'Anonymous'}{item.email && <> · <a href={`mailto:${item.email}?subject=${encodeURIComponent('Your Afterhours suggestion')}`}>{item.email}</a></>}{item.userId && <span className="ad-tag">member</span>}</p>
+              {item.reply && <div className="ad-reply-sent"><small>You replied {item.repliedAt ? dateTime(item.repliedAt) : ''}</small><p>{item.reply}</p></div>}
+              {item.email && (
+                <details className="ad-reply">
+                  <summary>{item.reply ? 'Reply again' : `Reply to ${item.name?.split(' ')[0] ?? 'them'} by email`}</summary>
+                  <ActionForm action={replySuggestion} submit="Send reply" pending="Sending…">
+                    <input type="hidden" name="id" value={item.id} />
+                    <textarea name="reply" rows={4} maxLength={5000} required placeholder={`Hi${item.name ? ` ${item.name.split(' ')[0]}` : ''}, thanks for…`} aria-label="Your reply" />
+                  </ActionForm>
+                </details>
+              )}
               <form action={updateSuggestion} className="ad-suggestion-form">
                 <input type="hidden" name="id" value={item.id} />
                 <input name="note" defaultValue={item.adminNote ?? ''} placeholder="Private note (optional)" aria-label="Private note" />

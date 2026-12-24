@@ -6,6 +6,7 @@ import { SiteHeader } from '@/components/site-header'
 import { CATEGORIES, categoryHref, categoryMeta } from '@/lib/site'
 import { NewsletterForm } from './newsletter-form'
 import { StoryBrowser } from './story-browser'
+import { ForYou } from './for-you'
 import type { StorySummary } from './types'
 
 export function HomePage({ stories, rightNow }: { stories: StorySummary[]; rightNow?: React.ReactNode }) {
@@ -23,6 +24,8 @@ export function HomePage({ stories, rightNow }: { stories: StorySummary[]; right
       </section>
 
       <div className="ticker" aria-hidden="true"><div className="ticker-track">{[...ticker, ...ticker].map((item, index) => <span key={index} className="ticker-item"><span>{item}</span><b>•</b></span>)}</div></div>
+
+      <ForYou stories={stories} />
 
       {rightNow}
 

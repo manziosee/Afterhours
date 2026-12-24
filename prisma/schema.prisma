@@ -22,6 +22,8 @@ model User {
   country      String?
   favorites    String[]  @default([])
   newsletter   Boolean   @default(true)
+  role         String    @default("member") // member | admin
+  blockedAt    DateTime? @map("blocked_at")
   loginCount   Int       @default(0) @map("login_count")
   lastLoginAt  DateTime? @map("last_login_at")
   lastSeenAt   DateTime? @map("last_seen_at")
@@ -31,6 +33,10 @@ model User {
   sessions    Session[]
   logins      LoginEvent[]
   suggestions Suggestion[]
+  resets      PasswordReset[]
+  saved       SavedItem[]
+  comments    Comment[]
+  pushes      PushSubscription[]
 
   @@map("users")
 }
@@ -96,6 +102,8 @@ model PageView {
   utmCampaign  String?  @map("utm_campaign")
   country      String?
   city         String?
+  latitude     Float?
+  longitude    Float?
   device       String?
   browser      String?
   os           String?
@@ -155,6 +163,8 @@ model Suggestion {
   page      String?
   status    String   @default("new") // new | planned | done | dismissed
   adminNote String?  @map("admin_note")
+  reply     String?
+  repliedAt DateTime? @map("replied_at")
   country   String?
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -213,4 +223,145 @@ model NewsItem {
   @@index([firstSeenAt])
   @@index([source])
   @@map("news_items")
+}
+
+// ── Added: password reset, stories, newsletter, members' saved items, comments, alerts ──
+
+model PasswordReset {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique @map("token_hash")
+  userId    String    @map("user_id")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("password_resets")
+}
+
+/// Stories written in the dashboard (stories in content/stories/*.md still work too).
+model Story {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  description String
+  category    String
+  format      String    @default("READ / 5 MIN")
+  body        String
+  image       String?
+  tags        String[]  @default([])
+  weeklyPick  Boolean   @default(false) @map("weekly_pick")
+  status      String    @default("draft") // draft | published
+  author      String?
+  publishedAt DateTime? @map("published_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@index([status, publishedAt])
+  @@map("stories")
+}
+
+/// Images uploaded from the dashboard, served from /media/<id>.
+model Media {
+  id        String   @id @default(cuid())
+  filename  String
+  mime      String
+  size      Int
+  data      Bytes
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("media")
+}
+
+model NewsletterIssue {
+  id         String    @id @default(cuid())
+  subject    String
+  preheader  String?
+  body       String
+  status     String    @default("draft") // draft | sending | sent
+  recipients Int       @default(0)
+  failed     Int       @default(0)
+  sentAt     DateTime? @map("sent_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  @@map("newsletter_issues")
+}
+
+/// Stories and teams a member saved; follows them across devices.
+model SavedItem {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String // story | team
+  key       String
+  label     String
+  href      String?
+  image     String?
+  meta      String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([userId, kind, key])
+  @@map("saved_items")
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  storySlug String   @map("story_slug")
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  body      String
+  hidden    Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([storySlug, createdAt])
+  @@map("comments")
+}
+
+model Reaction {
+  id        String   @id @default(cuid())
+  storySlug String   @map("story_slug")
+  emoji     String
+  visitorId String   @map("visitor_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([storySlug, emoji, visitorId])
+  @@index([storySlug])
+  @@map("reactions")
+}
+
+/// A browser that asked for score alerts, and the teams it wants them for ("league:teamId").
+model PushSubscription {
+  id        String   @id @default(cuid())
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userId    String?  @map("user_id")
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  teams     String[] @default([])
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("push_subscriptions")
+}
+
+/// Last known score of each game, so alerts fire once per goal or kick-off.
+model GameState {
+  id        String   @id // league:eventId
+  state     String
+  home      Int      @default(0)
+  away      Int      @default(0)
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("game_states")
+}
+
+/// Small key/value store: push keys, last alert times.
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("settings")
 }

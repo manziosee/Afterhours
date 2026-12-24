@@ -68,6 +68,8 @@ export async function POST(request: Request) {
             utmCampaign: event.utmCampaign || null,
             country: info.country,
             city: info.city,
+            latitude: info.latitude,
+            longitude: info.longitude,
             device: info.device,
             browser: info.browser,
             os: info.os,

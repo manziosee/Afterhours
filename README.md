@@ -143,7 +143,10 @@ Copy `.env.example` to `.env`. The site runs without any of them; accounts and t
 | `DIRECT_URL` | Optional non-pooled connection used only for migrations. |
 | `ADMIN_EMAILS` | Comma-separated emails allowed into `/admin`. |
 | `ADMIN_TIMEZONE` | Timezone for "today" on the dashboard. Default `Africa/Kigali`. |
-| `CRON_SECRET` | Random string that protects the nightly clean-up job. |
+| `CRON_SECRET` | Random string that protects the nightly clean-up job (which also sends the Monday report) and `/api/cron/scores`. |
+| `RESEND_API_KEY` | Free key from [resend.com](https://resend.com). Turns on password-reset emails, sending the newsletter, email alerts, the weekly report and replying to suggestions. |
+| `EMAIL_FROM` | Sender, e.g. `Afterhours <hello@yourdomain.com>`, on a domain verified in Resend. |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | Optional. Keys for score alerts; generated automatically and kept in the database if not set. |
 | `NEXT_PUBLIC_SITE_URL` | Your public domain, used for the sitemap, canonical links and share images. Detected automatically on Vercel. |
 | `TMDB_API_KEY` | Free key from [themoviedb.org](https://www.themoviedb.org/settings/api). Turns on **Coming soon to cinemas**, **where to watch**, cast and YouTube trailers on film pages. |
 

@@ -6,6 +6,7 @@ import { Star, X } from 'lucide-react'
 import { toggleFollow, useFollows } from '@/lib/follows'
 import { LEAGUES, teamHref, type Game, type LeagueKey } from '@/lib/live/leagues'
 import { GameCard } from '@/components/live/scoreboard'
+import { AlertsButton } from './alerts-button'
 
 type Boards = Partial<Record<LeagueKey, Game[]>>
 
@@ -27,7 +28,7 @@ export function MyTeams({ initial, hideWhenEmpty = false }: { initial?: Boards; 
     return (
       <div className="my-teams is-empty">
         <Star size={18} />
-        <p><strong>Follow your teams.</strong> Open any team page and tap <em>Follow team</em> — their games will be pinned here and on the home page. Saved on this device, no account needed.</p>
+        <p><strong>Follow your teams.</strong> Open any team page and tap <em>Follow team</em> — their games will be pinned here and on the home page. Saved on this device — and to your account when you’re signed in, so they follow you to your phone.</p>
       </div>
     )
   }
@@ -39,6 +40,7 @@ export function MyTeams({ initial, hideWhenEmpty = false }: { initial?: Boards; 
     <div className="my-teams">
       <div className="my-teams-head">
         <span className="section-kicker"><Star size={12} /> MY TEAMS</span>
+        <AlertsButton />
         <div className="follow-chips">
           {follows.map((team) => (
             <span key={`${team.league}-${team.id}`} className="follow-chip">

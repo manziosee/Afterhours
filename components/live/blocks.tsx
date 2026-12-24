@@ -67,7 +67,7 @@ export function ChartList({ items, title }: { items: ChartItem[]; title: string 
             </li>
           ))}
         </ol>
-      ) : <p className="live-empty">Chart is refreshing.</p>}
+      ) : <p className="live-empty">This chart couldn’t be loaded from Apple Music or iTunes right now. It will be back within a few minutes.</p>}
     </div>
   )
 }

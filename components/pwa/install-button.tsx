@@ -16,7 +16,8 @@ export function InstallButton() {
     const standalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone
     if (standalone) return
     setIos(/iphone|ipad|ipod/i.test(navigator.userAgent))
-    const capture = (event: Event) => { event.preventDefault(); setPrompt(event as InstallPrompt) }
+    // Keep the event for our own button without blocking the browser's banner (blocking it logs a console warning).
+    const capture = (event: Event) => setPrompt(event as InstallPrompt)
     window.addEventListener('beforeinstallprompt', capture)
     window.addEventListener('appinstalled', () => setPrompt(null))
     return () => window.removeEventListener('beforeinstallprompt', capture)

@@ -54,7 +54,7 @@ export function MediaTable({ title, note, rows, credit, square = true }: { title
             </li>
           ))}
         </ol>
-      ) : <p className="live-empty">Chart is refreshing.</p>}
+      ) : <p className="live-empty">This chart couldn’t be loaded right now. It will be back within a few minutes.</p>}
       <p className="data-credit">{credit}</p>
     </div>
   )

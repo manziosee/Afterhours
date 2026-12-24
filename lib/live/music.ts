@@ -34,12 +34,16 @@ async function previewsFor(ids: string[], country: string) {
   return new Map((data?.results ?? []).filter((track) => track.trackId && track.previewUrl).map((track) => [String(track.trackId), track.previewUrl!]))
 }
 
-async function getAppleChart(kind: 'songs' | 'albums', limit: number, country: ChartCountry = 'us'): Promise<{ updated: string; items: ChartItem[] }> {
+export type Chart = { updated: string; items: ChartItem[]; source?: string }
+
+async function getAppleChart(kind: 'songs' | 'albums', limit: number, country: ChartCountry): Promise<Chart> {
   const data = await fetchJson<{ feed?: { updated: string; results: AppleResult[] } }>(`https://rss.marketingtools.apple.com/api/v2/${country}/music/most-played/${limit}/${kind}.json`, 3600)
   const results = data?.feed?.results ?? []
+  if (!results.length) return { updated: '', items: [] }
   const previews = kind === 'songs' ? await previewsFor(results.map((result) => result.id), country) : new Map<string, string>()
   return {
     updated: data?.feed?.updated ?? '',
+    source: 'Apple Music',
     items: results.map((result, index) => ({
       id: result.id,
       rank: index + 1,
@@ -56,9 +60,87 @@ async function getAppleChart(kind: 'songs' | 'albums', limit: number, country: C
   }
 }
 
-/** Apple Music "most played" charts, refreshed daily by Apple. */
-export const getTopSongs = (limit = 10, country: ChartCountry = 'us') => getAppleChart('songs', limit, country)
-export const getTopAlbums = (limit = 10, country: ChartCountry = 'us') => getAppleChart('albums', limit, country)
+type Label = { label: string; attributes?: Record<string, string> }
+type ItunesEntry = {
+  'im:name': Label; 'im:artist': Label; 'im:image': Label[]; 'im:releaseDate'?: Label; category?: Label; id: Label
+  link: { attributes: Record<string, string> } | Array<{ attributes: Record<string, string> }>
+}
+
+/** Backup 1: the older iTunes Store chart feed — a separate Apple service, same countries except Rwanda and Tanzania. */
+async function getItunesStoreChart(kind: 'songs' | 'albums', limit: number, country: ChartCountry): Promise<Chart> {
+  const data = await fetchJson<{ feed?: { updated?: Label; entry?: ItunesEntry | ItunesEntry[] } }>(`https://itunes.apple.com/${country}/rss/${kind === 'songs' ? 'topsongs' : 'topalbums'}/limit=${limit}/json`, 3600)
+  const raw = data?.feed?.entry
+  const entries = Array.isArray(raw) ? raw : raw ? [raw] : []
+  if (!entries.length) return { updated: '', items: [] }
+  return {
+    updated: data?.feed?.updated?.label ?? '',
+    source: 'iTunes',
+    items: entries.map((entry, index) => {
+      const links = Array.isArray(entry.link) ? entry.link : [entry.link]
+      const artistId = entry['im:artist'].attributes?.href?.match(/\/(\d+)(\?|$)/)?.[1]
+      const id = entry.id.attributes?.['im:id'] ?? String(index)
+      return {
+        id,
+        rank: index + 1,
+        title: entry['im:name'].label,
+        artist: entry['im:artist'].label,
+        artwork: (entry['im:image'].at(-1)?.label ?? '').replace(/\d+x\d+bb/, '400x400bb'),
+        link: links.find((link) => link.attributes.rel === 'alternate')?.attributes.href ?? entry.id.label,
+        genre: entry.category?.attributes?.label,
+        release: entry['im:releaseDate']?.label,
+        artistId,
+        preview: links.find((link) => link.attributes.rel === 'enclosure')?.attributes.href,
+        href: artistId ? artistHref(artistId, entry['im:artist'].label) : undefined,
+      }
+    }),
+  }
+}
+
+/** Backup 2: Deezer's official "Top <country>" chart playlists (with 30-second previews). */
+const DEEZER_CHARTS: Partial<Record<ChartCountry, { id: number; name: string }>> = {
+  us: { id: 1313621735, name: 'Top USA' },
+  ke: { id: 1362509215, name: 'Top Kenya' },
+  ng: { id: 1362516565, name: 'Top Nigeria' },
+  za: { id: 1362528775, name: 'Top South Africa' },
+  gb: { id: 1111142221, name: 'Top UK' },
+  fr: { id: 1109890291, name: 'Top France' },
+  de: { id: 1111143121, name: 'Top Germany' },
+}
+type DeezerTrack = { id: number; title: string; link: string; preview?: string; artist: { name: string }; album: { title: string; cover_big?: string; cover_xl?: string } }
+
+async function getDeezerChart(limit: number, country: ChartCountry): Promise<Chart> {
+  const chart = DEEZER_CHARTS[country]
+  // Countries without their own Deezer chart (Rwanda, Uganda, Tanzania, Ghana) get the worldwide one, and say so.
+  const id = chart?.id ?? 3155776842
+  const data = await fetchJson<{ data?: DeezerTrack[] }>(`https://api.deezer.com/playlist/${id}/tracks?limit=${limit}`, 1800)
+  const tracks = data?.data ?? []
+  return {
+    updated: tracks.length ? new Date().toISOString() : '',
+    source: chart ? `Deezer · ${chart.name}` : 'Deezer · Top Worldwide',
+    items: tracks.map((track, index) => ({
+      id: `dz${track.id}`,
+      rank: index + 1,
+      title: track.title,
+      artist: track.artist.name,
+      artwork: track.album.cover_big ?? track.album.cover_xl ?? '',
+      link: track.link,
+      preview: track.preview || undefined,
+    })),
+  }
+}
+
+/** Try each source in turn so a chart never sits empty because one service is down. */
+async function getChart(kind: 'songs' | 'albums', limit: number, country: ChartCountry): Promise<Chart> {
+  const apple = await getAppleChart(kind, limit, country)
+  if (apple.items.length) return apple
+  const itunes = await getItunesStoreChart(kind, limit, country)
+  if (itunes.items.length) return itunes
+  return kind === 'songs' ? getDeezerChart(limit, country) : { updated: '', items: [] }
+}
+
+/** Most-played charts: Apple Music first, then the iTunes Store, then Deezer. */
+export const getTopSongs = (limit = 10, country: ChartCountry = 'us') => getChart('songs', limit, country)
+export const getTopAlbums = (limit = 10, country: ChartCountry = 'us') => getChart('albums', limit, country)
 
 export async function getMusicNews(limit = 9) {
   const lists = await Promise.all([

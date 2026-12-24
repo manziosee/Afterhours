@@ -9,7 +9,7 @@ import { absoluteUrl, site } from '@/lib/site'
 
 type Props = { params: Promise<{ country: string }> }
 
-export const revalidate = 3600
+export const revalidate = 900
 export const dynamicParams = false
 
 export function generateStaticParams() {
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isChartCountry(country)) return {}
   const { name } = CHART_COUNTRIES[country]
   const songs = await getTopSongs(3, country)
-  const title = `Top songs in ${name} today — Apple Music chart`
+  const title = `Top songs in ${name} today — music chart`
   const description = `The most-played songs and albums in ${name} right now${songs.items[0] ? `, led by “${songs.items[0].title}” by ${songs.items[0].artist}` : ''}. Listen to previews, updated daily.`
   return { title, description, alternates: { canonical: `/charts/${country}` }, openGraph: { title: `${title} | ${site.name}`, description, url: `/charts/${country}` } }
 }
@@ -35,7 +35,7 @@ export default async function CountryChartPage({ params }: Props) {
   return (
     <PageShell active="Music" crumbs={[{ name: 'Home', href: '/' }, { name: 'Music', href: '/category/music' }, { name: 'Charts', href: '/charts' }, { name, href: `/charts/${country}` }]}>
       <section className="detail-hero">
-        <span className="section-kicker"><i className="pulse-dot" />APPLE MUSIC · {updated.toUpperCase()}</span>
+        <span className="section-kicker"><i className="pulse-dot" />{(songs.source ?? 'Music chart').toUpperCase()}{updated ? ` · ${updated.toUpperCase()}` : ''}</span>
         <h1><img src={flagUrl(country)} alt="" width={72} height={54} className="flag flag-big" /> {name} <em>top 25</em></h1>
         <p>{songs.items[0] ? <>“<b>{songs.items[0].title}</b>” by {songs.items[0].artist} is the most-played song in {name} today. </> : null}Tap ▶ to hear a 30-second preview.</p>
         <CountrySwitch active={country} />
@@ -44,7 +44,7 @@ export default async function CountryChartPage({ params }: Props) {
       <section className="hub section-wrap">
         <HubHeading kicker="MOST PLAYED TODAY" title={`${name}'s`} emphasis="charts" />
         <div className="chart-columns"><ChartList title="Top songs" items={songs.items} /><ChartList title="Top albums" items={albums.items} /></div>
-        <p className="data-credit">Source: Apple Music most-played charts · {name}</p>
+        <p className="data-credit">Source: {[...new Set([songs.source, albums.source].filter(Boolean))].join(' and ') || 'Apple Music, iTunes and Deezer'} · {name}{songs.source?.includes('Worldwide') ? ` (${name} has no Deezer chart of its own, so this is the worldwide one)` : ''}</p>
       </section>
     </PageShell>
   )

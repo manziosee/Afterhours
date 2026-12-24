@@ -10,7 +10,7 @@ import './features.css'
 import './account.css'
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-geist-sans' })
-const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
+const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', preload: false })
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),

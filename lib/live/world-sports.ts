@@ -106,14 +106,30 @@ async function getEspnBoard(path: string, league: string, limit: number): Promis
 }
 
 /** Cricket, rugby, volleyball, field hockey and table tennis — scores where there are games, headlines always. */
+/** ESPN sometimes lists a logo it doesn't have (404). Check each once a day and drop the missing ones. */
+async function logoExists(url: string) {
+  try {
+    const response = await fetch(url, { method: 'HEAD', next: { revalidate: 86_400 }, signal: AbortSignal.timeout(4000) })
+    return response.ok
+  } catch {
+    return false
+  }
+}
+async function withRealLogos(matches: WorldMatch[]) {
+  const urls = [...new Set(matches.flatMap((match) => [match.home.logo, match.away.logo]).filter((url): url is string => Boolean(url)))]
+  const ok = new Map(await Promise.all(urls.map(async (url) => [url, await logoExists(url)] as const)))
+  const clean = (side: Side): Side => (side.logo && !ok.get(side.logo) ? { ...side, logo: undefined } : side)
+  return matches.map((match) => ({ ...match, home: clean(match.home), away: clean(match.away) }))
+}
+
 export async function getWorldSports(): Promise<WorldSport[]> {
   const [cricket, rugby, volleyball, collegeVolleyball, hockey, collegeHockey, tableTennis, cricketNews, rugbyNews, volleyballNews, hockeyNews, tableTennisNews, dartsNews, boxingNews] = await Promise.all([
-    getScorePanel('cricket', 6),
-    getScorePanel('rugby', 6),
+    getScorePanel('cricket', 6).then(withRealLogos),
+    getScorePanel('rugby', 6).then(withRealLogos),
     getSportsDb('Volleyball', 6),
-    getEspnBoard('volleyball/womens-college-volleyball', 'NCAA Women', 3),
+    getEspnBoard('volleyball/womens-college-volleyball', 'NCAA Women', 3).then(withRealLogos),
     getSportsDb('Field Hockey', 6),
-    getEspnBoard('field-hockey/womens-college-field-hockey', 'NCAA Women', 3),
+    getEspnBoard('field-hockey/womens-college-field-hockey', 'NCAA Women', 3).then(withRealLogos),
     getSportsDb('Table Tennis', 6),
     todayNews('cricket international', 4),
     todayNews('rugby union OR "rugby league"', 4),

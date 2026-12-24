@@ -36,12 +36,14 @@ export function toggleFollow(team: FollowedTeam) {
   const list = readFollows()
   const exists = list.some((item) => teamKey(item) === teamKey(team))
   write(exists ? list.filter((item) => teamKey(item) !== teamKey(team)) : [...list, team])
-  // Mirror to the account; a 401 just means the visitor isn't signed in.
+  // Mirror to the account, only for signed-in members (no pointless 401s for visitors).
+  if (!signedIn) return
   if (exists) fetch(`/api/saved?kind=team&key=${encodeURIComponent(teamKey(team))}`, { method: 'DELETE' }).catch(() => {})
   else fetch('/api/saved', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(toSaved(team)) }).catch(() => {})
 }
 
 let syncing: Promise<void> | null = null
+let signedIn = false
 
 /**
  * Once per page load: the first time a device is signed in, merge its teams into the account;
@@ -49,13 +51,15 @@ let syncing: Promise<void> | null = null
  */
 function syncWithAccount() {
   syncing ??= (async () => {
+    const me = await fetch('/api/me', { cache: 'no-store' }).then((r) => r.json()).catch(() => null) as { id?: string } | null
+    if (!me?.id) return
+    signedIn = true
     const response = await fetch('/api/saved?kind=team', { cache: 'no-store' }).catch(() => null)
     if (!response?.ok) return
     const saved = (await response.json()) as { key: string; label: string; image?: string | null; meta?: string | null }[]
     const fromAccount: FollowedTeam[] = saved.map((item) => ({ league: (item.meta ?? item.key.split(':')[0]) as LeagueKey, id: item.key.split(':').slice(1).join(':'), name: item.label, ...(item.image ? { logo: item.image } : {}) }))
     const local = readFollows()
-    const me = await fetch('/api/me', { cache: 'no-store' }).then((r) => r.json()).catch(() => null) as { id?: string } | null
-    const marker = me?.id ?? 'signed-in'
+    const marker = me.id
     if (localStorage.getItem(SYNCED) !== marker) {
       const missing = local.filter((team) => !fromAccount.some((item) => teamKey(item) === teamKey(team)))
       if (missing.length) await fetch('/api/saved', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: missing.map(toSaved) }) }).catch(() => {})

@@ -27,7 +27,7 @@ type GolfData = { events?: Array<{ name: string; date: string; status?: { type?:
 export async function getGolf(): Promise<GolfEvent[]> {
   const tours = [['pga', 'PGA TOUR'], ['lpga', 'LPGA'], ['eur', 'DP WORLD TOUR']] as const
   const events = await Promise.all(tours.map(async ([path, tour]): Promise<GolfEvent | null> => {
-    const [data, today] = await Promise.all([fetchJson<GolfData>(`${ESPN}/golf/${path}/scoreboard`, 900), todayNews(path === 'pga' ? 'PGA Tour golf' : path === 'lpga' ? 'LPGA golf' : '"DP World Tour" golf')])
+    const [data, today] = await Promise.all([fetchJson<GolfData>(`${ESPN}/golf/${path}/scoreboard`, 300), todayNews(path === 'pga' ? 'PGA Tour golf' : path === 'lpga' ? 'LPGA golf' : '"DP World Tour" golf')])
     const event = data?.events?.[0]
     if (!event) return null
     const state = event.status?.type?.state ?? 'pre'
@@ -96,7 +96,7 @@ type EspnBoard = { events?: Array<{ date: string; status?: { type?: { state?: St
 
 /** A college scoreboard from ESPN, only if its games are from the last week. */
 async function getEspnBoard(path: string, league: string, limit: number): Promise<WorldMatch[]> {
-  const data = await fetchJson<EspnBoard>(`${ESPN}/${path}/scoreboard`, 300)
+  const data = await fetchJson<EspnBoard>(`${ESPN}/${path}/scoreboard`, 120)
   const weekAgo = Date.now() - 7 * 86_400_000
   return (data?.events ?? []).filter((event) => new Date(event.date).getTime() > weekAgo).slice(0, limit).map((event) => {
     const teams = event.competitions?.[0]?.competitors ?? []

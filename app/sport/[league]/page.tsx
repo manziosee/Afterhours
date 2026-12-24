@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { ArrowUpRight } from 'lucide-react'
 import { HubHeading, NewsGrid } from '@/components/live/blocks'
 import { GameCard } from '@/components/live/scoreboard'
+import { AutoRefresh } from '@/components/live/auto-refresh'
 import { Standings } from '@/components/live/standings'
 import { JsonLd, PageShell } from '@/components/page-shell'
 import { isLeague, LEAGUE_ORDER, LEAGUES, leagueHref, teamHref } from '@/lib/live/leagues'
@@ -14,7 +15,7 @@ import { absoluteUrl, site } from '@/lib/site'
 
 type Props = { params: Promise<{ league: string }> }
 
-export const revalidate = 300
+export const revalidate = 60
 export const dynamicParams = false
 
 export function generateStaticParams() {
@@ -41,10 +42,12 @@ export default async function LeaguePage({ params }: Props) {
     getEspnNews(config.path, `ESPN ${config.label}`),
   ])
   const live = games.filter((game) => game.state === 'in')
+  const nextStart = games.filter((game) => game.state === 'pre').map((game) => game.date).sort()[0]
   const hasTable = table?.groups.some((group) => group.rows.length)
 
   return (
     <PageShell active="Sport" crumbs={[{ name: 'Home', href: '/' }, { name: 'Sport', href: '/category/sport' }, { name: config.label, href: leagueHref(league) }]}>
+      <AutoRefresh enabled={live.length > 0} startsAt={nextStart} />
       <section className="detail-hero league-hero">
         <span className="section-kicker"><i className="pulse-dot" />{config.sport.toUpperCase()} · {live.length ? `${live.length} LIVE NOW` : `${games.length} GAMES THIS WEEK`}</span>
         <h1>{config.label}</h1>

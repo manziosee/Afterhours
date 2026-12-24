@@ -70,8 +70,8 @@ export async function getTeamPage(league: LeagueKey, id: string): Promise<TeamPa
   type TeamResponse = { team?: { id: string; displayName: string; shortDisplayName?: string; abbreviation?: string; location?: string; nickname?: string; color?: string; alternateColor?: string; logos?: Logo[]; standingSummary?: string; record?: { items?: Array<{ summary?: string }> }; franchise?: { venue?: { fullName?: string } } } }
   const [info, schedule, fixtures, news] = await Promise.all([
     fetchJson<TeamResponse>(`${BASE}/${path}/teams/${id}`, 3600),
-    fetchJson<{ events?: ScheduleEvent[] }>(`${BASE}/${path}/teams/${id}/schedule`, 900),
-    isSoccer ? fetchJson<{ events?: ScheduleEvent[] }>(`${BASE}/${path}/teams/${id}/schedule?fixture=true`, 900) : Promise.resolve(null),
+    fetchJson<{ events?: ScheduleEvent[] }>(`${BASE}/${path}/teams/${id}/schedule`, 120),
+    isSoccer ? fetchJson<{ events?: ScheduleEvent[] }>(`${BASE}/${path}/teams/${id}/schedule?fixture=true`, 120) : Promise.resolve(null),
     fetchJson<{ articles?: Array<{ headline: string; description?: string; published: string; links?: { web?: { href?: string } }; images?: Array<{ url: string }> }> }>(`${BASE}/${path}/news?team=${id}&limit=12`, 900),
   ])
   const team = info?.team

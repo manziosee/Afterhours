@@ -36,11 +36,12 @@ function toTeam(competitor?: EspnCompetitor): Team {
 export async function getScoreboard(league: LeagueKey, now = new Date()): Promise<Game[]> {
   const config = LEAGUES[league]
   const base = `${BASE}/${config.path}/scoreboard`
-  // ESPN only accepts single days, so fetch each day in the window in parallel. Today refreshes fast, other days slowly.
+  // ESPN only accepts single days (US calendar), so fetch each day in parallel. Yesterday, today and tomorrow refresh
+  // every minute (a US evening game is "yesterday" in UTC while it is still being played); other days slowly.
   const requests = config.daysBack || config.daysAhead
     ? Array.from({ length: config.daysBack + config.daysAhead + 1 }, (_, index) => {
         const offset = index - config.daysBack
-        return fetchJson<{ events?: EspnEvent[] }>(`${base}?dates=${ymd(new Date(now.getTime() + offset * 86_400_000))}`, offset === 0 ? 60 : 900)
+        return fetchJson<{ events?: EspnEvent[] }>(`${base}?dates=${ymd(new Date(now.getTime() + offset * 86_400_000))}`, Math.abs(offset) <= 1 ? 60 : 900)
       })
     : [fetchJson<{ events?: EspnEvent[] }>(base, 60)]
   const seen = new Set<string>()

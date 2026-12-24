@@ -43,7 +43,8 @@ export function Scoreboard({ initial }: { initial: Boards }) {
   const [updated, setUpdated] = useState<string>('')
   const [refreshing, setRefreshing] = useState(false)
 
-  const anyLive = useMemo(() => Object.values(boards).some((games) => games.some((game) => game.state === 'in')), [boards])
+  // "Live" includes games whose start time has passed but still say not-started: the copy may be from before kick-off.
+  const anyLive = useMemo(() => Object.values(boards).some((games) => games.some((game) => game.state === 'in' || (game.state === 'pre' && Date.parse(game.date) <= Date.now()))), [boards])
 
   async function refresh() {
     setRefreshing(true)
@@ -57,6 +58,9 @@ export function Scoreboard({ initial }: { initial: Boards }) {
       setRefreshing(false)
     }
   }
+
+  // The page itself may be a few minutes old, so fetch fresh scores as soon as it opens.
+  useEffect(() => { void refresh() }, [])
 
   useEffect(() => {
     const timer = setInterval(() => { if (document.visibilityState === 'visible') refresh() }, anyLive ? 30_000 : 120_000)

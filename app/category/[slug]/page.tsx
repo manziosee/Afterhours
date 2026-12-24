@@ -13,7 +13,7 @@ import { getStorySummaries } from '@/lib/stories'
 type RouteProps = { params: Promise<{ slug: string }> }
 
 export const dynamicParams = false
-export const revalidate = 300
+export const revalidate = 120
 
 export function generateStaticParams() {
   return CATEGORIES.map((category) => ({ slug: categoryMeta[category].slug }))

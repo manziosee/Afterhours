@@ -19,7 +19,7 @@ export type TennisEvent = Freshness & { tour: string; name: string; venue?: stri
 
 /** Formula 1: the latest (or next) Grand Prix with its sessions and race result. */
 export async function getFormulaOne(): Promise<RaceWeekend | null> {
-  const [data, today] = await Promise.all([fetchJson<{ events?: EspnEvent[] }>(`${BASE}/racing/f1/scoreboard`, 900), todayNews('"Formula 1" OR F1 Grand Prix')])
+  const [data, today] = await Promise.all([fetchJson<{ events?: EspnEvent[] }>(`${BASE}/racing/f1/scoreboard`, 300), todayNews('"Formula 1" OR F1 Grand Prix')])
   const event = data?.events?.[0]
   if (!event) return null
   const state = event.status?.type.state ?? 'pre'
@@ -49,7 +49,7 @@ export async function getFormulaOne(): Promise<RaceWeekend | null> {
 
 /** UFC: the latest or next fight card, main event first. */
 export async function getUfcCard(): Promise<FightCard | null> {
-  const [data, today] = await Promise.all([fetchJson<{ events?: EspnEvent[] }>(`${BASE}/mma/ufc/scoreboard`, 900), todayNews('UFC fight')])
+  const [data, today] = await Promise.all([fetchJson<{ events?: EspnEvent[] }>(`${BASE}/mma/ufc/scoreboard`, 300), todayNews('UFC fight')])
   const event = data?.events?.[0]
   if (!event) return null
   const fighter = (competitor?: Competitor): Fighter => ({
@@ -82,7 +82,7 @@ export async function getUfcCard(): Promise<FightCard | null> {
 /** ATP and WTA: the current or most recent tournament and its latest results. */
 export async function getTennis(): Promise<TennisEvent[]> {
   const tours = await Promise.all((["atp", "wta"] as const).map(async (tour): Promise<TennisEvent | null> => {
-    const [data, today] = await Promise.all([fetchJson<{ events?: EspnEvent[] }>(`${BASE}/tennis/${tour}/scoreboard`, 900), todayNews(tour === 'atp' ? 'ATP tennis' : 'WTA tennis')])
+    const [data, today] = await Promise.all([fetchJson<{ events?: EspnEvent[] }>(`${BASE}/tennis/${tour}/scoreboard`, 300), todayNews(tour === 'atp' ? 'ATP tennis' : 'WTA tennis')])
     const event = data?.events?.[0]
     if (!event) return null
     const state = event.status?.type.state ?? 'pre'

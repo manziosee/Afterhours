@@ -52,7 +52,7 @@ export default async function LeaguePage({ params }: Props) {
         <span className="section-kicker"><i className="pulse-dot" />{config.sport.toUpperCase()} · {live.length ? `${live.length} LIVE NOW` : `${games.length} GAMES THIS WEEK`}</span>
         <h1>{config.label}</h1>
         {config.blurb && <p>{config.blurb}</p>}
-        <div className="league-switch">{LEAGUE_ORDER.filter((key) => key !== league).map((key) => <Link key={key} href={leagueHref(key)}>{LEAGUES[key].label}</Link>)}</div>
+        <div className="league-switch">{LEAGUE_ORDER.filter((key) => key !== league).map((key) => <Link prefetch={false} key={key} href={leagueHref(key)}>{LEAGUES[key].label}</Link>)}</div>
       </section>
 
       <section className="hub section-wrap">

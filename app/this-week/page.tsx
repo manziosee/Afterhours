@@ -45,8 +45,8 @@ export default async function ThisWeekPage() {
       <section className="section-wrap week-headlines">
         {top && <Link href="/box-office" className="week-tile tile-movies"><span>#1 AT THE BOX OFFICE</span><strong>{top.title}</strong><b>{top.weekend}</b><small>{box.dates}</small></Link>}
         {song && <Link href={song.href ?? '/category/music'} className="week-tile tile-music"><img src={song.artwork} alt="" /><span>#1 SONG IN THE US</span><strong>{song.title}</strong><small>{song.artist}</small></Link>}
-        {raceWinner && f1 && <Link href="/category/sport#more-sports" className="week-tile tile-sport"><span>🏁 {f1.name.toUpperCase()}</span><strong>{raceWinner.name}</strong><small>Race winner</small></Link>}
-        {trends[0] && <Link href="/category/culture" className="week-tile tile-culture"><span>🔥 MOST SEARCHED</span><strong>{trends[0].title}</strong><small>{trends[0].traffic} searches</small></Link>}
+        {raceWinner && f1 && <Link prefetch={false} href="/category/sport#more-sports" className="week-tile tile-sport"><span>🏁 {f1.name.toUpperCase()}</span><strong>{raceWinner.name}</strong><small>Race winner</small></Link>}
+        {trends[0] && <Link prefetch={false} href="/category/culture" className="week-tile tile-culture"><span>🔥 MOST SEARCHED</span><strong>{trends[0].title}</strong><small>{trends[0].traffic} searches</small></Link>}
       </section>
 
       {results.length > 0 && (
@@ -81,7 +81,7 @@ export default async function ThisWeekPage() {
       {painting && (
         <section className="hub section-wrap week-art">
           <a href={painting.link} target="_blank" rel="noopener noreferrer"><img src={painting.image} alt={painting.title} loading="lazy" /></a>
-          <div><span className="section-kicker">TO END ON</span><h2>{painting.title}</h2><p>{painting.artist}{painting.date ? `, ${painting.date}` : ''} · {painting.museum}</p><Link className="pill-button" href="/category/art">Today&apos;s gallery <ArrowUpRight size={14} /></Link></div>
+          <div><span className="section-kicker">TO END ON</span><h2>{painting.title}</h2><p>{painting.artist}{painting.date ? `, ${painting.date}` : ''} · {painting.museum}</p><Link prefetch={false} className="pill-button" href="/category/art">Today&apos;s gallery <ArrowUpRight size={14} /></Link></div>
         </section>
       )}
     </PageShell>

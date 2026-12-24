@@ -79,7 +79,7 @@ export default async function CategoryPage({ params }: RouteProps) {
         : <section className="section-wrap empty-state"><p>New {category.toLowerCase()} stories are on their way.</p></section>}
       <section className="category-switch section-wrap" aria-label="Other categories">
         <span className="section-kicker">KEEP EXPLORING</span>
-        <div>{CATEGORIES.filter((other) => other !== category).map((other) => <Link key={other} href={categoryHref(other)} style={{ '--accent': categoryMeta[other].accent } as React.CSSProperties}><i />{other} <ArrowUpRight size={16} /></Link>)}</div>
+        <div>{CATEGORIES.filter((other) => other !== category).map((other) => <Link key={other} href={categoryHref(other)} prefetch={false} style={{ '--accent': categoryMeta[other].accent } as React.CSSProperties}><i />{other} <ArrowUpRight size={16} /></Link>)}</div>
       </section>
       <section className="newsletter" id="newsletter"><div><span className="section-kicker">THE WEEKLY EDIT</span><h2>More {category.toLowerCase()},<br /><em>weekly.</em></h2><p>One email a week with the best new stories. Free, and easy to leave.</p></div><NewsletterForm /></section>
       <SiteFooter />

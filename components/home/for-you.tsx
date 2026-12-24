@@ -37,7 +37,7 @@ export function ForYou({ stories }: { stories: StorySummary[] }) {
         ))}
       </div>
       <div className="for-you-tags">
-        {favorites.map((category) => <Link key={category} href={categoryHref(category)}>More {category} →</Link>)}
+        {favorites.map((category) => <Link prefetch={false} key={category} href={categoryHref(category)}>More {category} →</Link>)}
         <Link href="/account">Change your picks</Link>
       </div>
     </section>

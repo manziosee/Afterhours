@@ -16,7 +16,7 @@ export default function NotFound() {
       </section>
       <section className="category-switch section-wrap" aria-label="Categories">
         <span className="section-kicker">PICK YOUR SCENE</span>
-        <div>{CATEGORIES.map((category) => <Link key={category} href={categoryHref(category)} style={{ '--accent': categoryMeta[category].accent } as React.CSSProperties}><i />{category} <ArrowUpRight size={16} /></Link>)}</div>
+        <div>{CATEGORIES.map((category) => <Link prefetch={false} key={category} href={categoryHref(category)} style={{ '--accent': categoryMeta[category].accent } as React.CSSProperties}><i />{category} <ArrowUpRight size={16} /></Link>)}</div>
       </section>
     </main>
   )

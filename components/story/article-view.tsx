@@ -43,9 +43,9 @@ export function ArticleView({ story, related }: { story: StoryEntry; related: St
       <header className="article-header"><Link className="article-brand" href="/" prefetch={false}><MoonStar size={17} /> AFTERHOURS<span>.</span></Link><Link className="article-back" href="/#dispatches"><ArrowLeft size={15} /> ALL STORIES</Link></header>
       <article>
         <div className="article-intro">
-          <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/" prefetch={false}>Home</Link><span>/</span><Link href={categoryHref(story.data.category)}>{story.data.category}</Link></nav>
+          <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/" prefetch={false}>Home</Link><span>/</span><Link prefetch={false} href={categoryHref(story.data.category)}>{story.data.category}</Link></nav>
           <div className="article-meta font-mono">
-            <Link href={categoryHref(story.data.category)} className="category-chip"><i />{story.data.category}</Link>
+            <Link prefetch={false} href={categoryHref(story.data.category)} className="category-chip"><i />{story.data.category}</Link>
             <span>{story.data.format}</span>
             <time dateTime={story.data.date}>{new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${story.data.date}T12:00:00Z`))}</time>
           </div>
@@ -75,7 +75,7 @@ export function ArticleView({ story, related }: { story: StoryEntry; related: St
               </Link>
             ))}
           </div>
-          <Link className="more-link" href={categoryHref(story.data.category)}>MORE {story.data.category.toUpperCase()} <ArrowUpRight size={14} /></Link>
+          <Link prefetch={false} className="more-link" href={categoryHref(story.data.category)}>MORE {story.data.category.toUpperCase()} <ArrowUpRight size={14} /></Link>
         </section>
       )}
       <footer className="article-footer"><Link href="/" prefetch={false}>AFTERHOURS<span>.</span></Link><span>INDEPENDENT BY NATURE · OPEN LATE BY DESIGN</span><Link href="/#newsletter">GET IN THE LOOP</Link></footer>

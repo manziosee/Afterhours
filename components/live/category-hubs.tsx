@@ -32,7 +32,7 @@ async function SportHub() {
         <MyTeams initial={boards} />
         <Scoreboard initial={boards} />
         <nav className="league-directory" aria-label="Leagues">
-          {LEAGUE_ORDER.map((key) => <Link key={key} href={leagueHref(key)}><b>{LEAGUES[key].label}</b><span>{LEAGUES[key].sport}</span></Link>)}
+          {LEAGUE_ORDER.map((key) => <Link prefetch={false} key={key} href={leagueHref(key)}><b>{LEAGUES[key].label}</b><span>{LEAGUES[key].sport}</span></Link>)}
         </nav>
       </section>
       {(f1 || ufc || tennis.length > 0 || golf.length > 0) && (

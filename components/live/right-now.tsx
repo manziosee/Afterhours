@@ -30,23 +30,23 @@ export async function RightNow() {
       {featured.length > 0 && (
         <div className="now-scores">
           <div className="now-scores-rail">{featured.map((game) => <GameCard key={`${game.league}-${game.id}`} game={game} showLeague />)}</div>
-          <Link href="/category/sport#scores" className="now-more">ALL SCORES <ArrowUpRight size={14} /></Link>
+          <Link prefetch={false} href="/category/sport#scores" className="now-more">ALL SCORES <ArrowUpRight size={14} /></Link>
         </div>
       )}
       <div className="now-grid">
-        <Link href="/category/music" className="now-panel now-music">
+        <Link prefetch={false} href="/category/music" className="now-panel now-music">
           <span className="section-kicker">MOST PLAYED TODAY</span>
           <ol>{songs.items.map((song) => <li key={song.id}><span className="font-mono">{song.rank}</span><img src={song.artwork} alt="" width={40} height={40} loading="lazy" /><span><strong>{song.title}</strong><small>{song.artist}</small></span></li>)}</ol>
           <span className="now-link">FULL CHARTS <ArrowUpRight size={14} /></span>
         </Link>
         {topMovie && (
-          <Link href="/category/movies" className="now-panel now-movie">
+          <Link prefetch={false} href="/category/movies" className="now-panel now-movie">
             <img src={topMovie.poster} alt="" loading="lazy" />
             <div><span className="section-kicker">#1 TRENDING MOVIE</span><h3>{topMovie.title}</h3><p>{movies.slice(1, 4).map((movie) => movie.title).join(' · ')}</p><span className="now-link">WHAT TO WATCH <ArrowUpRight size={14} /></span></div>
           </Link>
         )}
         {art && (
-          <Link href="/category/art" className="now-panel now-art">
+          <Link prefetch={false} href="/category/art" className="now-panel now-art">
             <img src={art.image} alt={`${art.title} by ${art.artist}`} loading="lazy" />
             <div><span className="section-kicker">ARTWORK OF THE DAY</span><h3>{art.title}</h3><p>{art.artist}{art.date ? `, ${art.date}` : ''}</p><span className="now-link">TODAY&apos;S GALLERY <ArrowUpRight size={14} /></span></div>
           </Link>

@@ -502,3 +502,19 @@
 .search-group li .search-initial { width: 40px; height: 40px; flex: 0 0 40px; display: grid; place-items: center; border-radius: 10px; }
 .topic-card .search-initial { display: grid; place-items: center; }
 @media (min-width: 1000px) { .quote-grid.cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); } .quote-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Beyond the leagues: what's next and today's headlines */
+.event-next h3 { margin: 6px 0 4px; }
+.event-last { margin: 12px 0 0; font-size: 12.5px; color: var(--mid); line-height: 1.45; }
+.event-last span { font-weight: 700; color: var(--ink); text-transform: uppercase; letter-spacing: .06em; font-size: 10.5px; margin-right: 4px; }
+.countdown { display: flex; gap: 8px; margin: 12px 0 4px; min-height: 52px; }
+.countdown span { display: grid; place-items: center; min-width: 58px; padding: 7px 8px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.countdown b { font-size: 22px; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.countdown small { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--mid); margin-top: 3px; }
+.event-today { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.event-today-label { display: inline-block; font-size: 10px; letter-spacing: .12em; font-weight: 800; color: var(--accent, var(--ink)); margin-bottom: 6px; }
+.event-today ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.event-today a { display: grid; gap: 2px; }
+.event-today strong { font-size: 13.5px; line-height: 1.3; font-weight: 650; }
+.event-today a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.event-today small { font-size: 11.5px; color: var(--mid); }

@@ -1,18 +1,54 @@
 import { ArrowUpRight } from 'lucide-react'
-import type { FightCard, RaceWeekend, TennisEvent } from '@/lib/live/events'
+import type { FightCard, Freshness, RaceWeekend, TennisEvent } from '@/lib/live/events'
+import type { NewsItem } from '@/lib/live/fetch'
+import { Countdown } from '@/components/sport/countdown'
 import type { GolfEvent, Side, WorldSport } from '@/lib/live/world-sports'
 import { When } from '@/components/live/when'
 
-function StateBadge({ state, date }: { state: string; date: string }) {
+function StateBadge({ state, date, fresh }: { state: string; date: string; fresh?: Freshness }) {
   if (state === 'in') return <span className="live-badge"><i />LIVE</span>
+  if (fresh?.stale) return <span className="pre-badge">{fresh.next && Date.parse(fresh.next.date) - Date.now() < 14 * 86_400_000 ? 'NEXT UP' : 'OFF-SEASON'}</span>
   if (state === 'post') return <span className="final-badge">COMPLETED</span>
   return <span className="pre-badge"><When iso={date} mode="kickoff" /></span>
+}
+
+/** Today's headlines for the sport: they change every day, even between events. */
+function TodayNews({ items, title = 'TODAY' }: { items: NewsItem[]; title?: string }) {
+  if (!items.length) return null
+  return (
+    <div className="event-today">
+      <span className="event-today-label">{title}</span>
+      <ul>
+        {items.map((item) => (
+          <li key={item.link}><a href={item.link} target="_blank" rel="noopener noreferrer"><strong>{item.title}</strong><small>{item.source} · <When iso={item.date} /></small></a></li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** Shown instead of days-old results: what comes next, a countdown, and who won last time. */
+function NextUp({ fresh, last, lastName }: { fresh: Freshness; last?: string; lastName: string }) {
+  return (
+    <div className="event-next">
+      {fresh.next ? (
+        <>
+          <span className="event-today-label">COMING UP</span>
+          <h3>{fresh.next.name}</h3>
+          <p className="event-place">{fresh.next.place ? <>{fresh.next.place} · </> : null}<When iso={fresh.next.date} mode="kickoff" /></p>
+          <Countdown iso={fresh.next.date} />
+        </>
+      ) : <span className="event-today-label">BETWEEN EVENTS</span>}
+      <p className="event-last"><span>Last:</span> {lastName}{last ? <> — <b>{last}</b></> : null}</p>
+    </div>
+  )
 }
 
 export function FormulaOneCard({ race }: { race: RaceWeekend }) {
   return (
     <article className="event-card event-f1">
-      <div className="event-head"><span className="event-sport">🏎 FORMULA 1</span><StateBadge state={race.state} date={race.date} /></div>
+      <div className="event-head"><span className="event-sport">🏎 FORMULA 1</span><StateBadge state={race.state} date={race.date} fresh={race} /></div>
+      {race.stale ? <NextUp fresh={race} lastName={race.name} last={race.results[0] ? `won by ${race.results[0].name}` : undefined} /> : <>
       <h3>{race.name}</h3>
       <p className="event-place">{[race.circuit, race.place].filter(Boolean).join(' · ')}</p>
       {race.results.length > 0 ? (
@@ -29,6 +65,8 @@ export function FormulaOneCard({ race }: { race: RaceWeekend }) {
       ) : (
         <ul className="event-sessions">{race.sessions.map((session) => <li key={session.name}><b>{session.name}</b><When iso={session.date} mode="kickoff" /></li>)}</ul>
       )}
+      </>}
+      <TodayNews items={race.today} title="TODAY IN F1" />
       {race.link && <a className="event-link" href={race.link} target="_blank" rel="noopener noreferrer">Full classification <ArrowUpRight size={13} /></a>}
     </article>
   )
@@ -40,6 +78,7 @@ export function UfcCard({ card }: { card: FightCard }) {
     <article className="event-card event-ufc">
       <div className="event-head"><span className="event-sport">🥊 UFC</span><StateBadge state={card.state} date={card.date} /></div>
       <h3>{card.name}</h3>
+      {card.state === 'pre' && <Countdown iso={card.date} />}
       <p className="event-place">{card.venue}</p>
       {main && (
         <div className="main-event">
@@ -54,7 +93,7 @@ export function UfcCard({ card }: { card: FightCard }) {
         </div>
       )}
       <ul className="fight-list">
-        {rest.slice(0, 5).map((fight, index) => (
+        {rest.slice(0, card.today.length ? 3 : 5).map((fight, index) => (
           <li key={index}>
             <span className={fight.red.winner ? 'is-winner' : ''}>{fight.red.headshot && <img src={fight.red.headshot} alt="" width={28} height={28} loading="lazy" />}{fight.red.name}</span>
             <small>vs</small>
@@ -62,6 +101,7 @@ export function UfcCard({ card }: { card: FightCard }) {
           </li>
         ))}
       </ul>
+      <TodayNews items={card.today} title="TODAY IN MMA" />
       {card.link && <a className="event-link" href={card.link} target="_blank" rel="noopener noreferrer">Full card <ArrowUpRight size={13} /></a>}
     </article>
   )
@@ -70,10 +110,13 @@ export function UfcCard({ card }: { card: FightCard }) {
 export function TennisCard({ event }: { event: TennisEvent }) {
   return (
     <article className="event-card event-tennis">
-      <div className="event-head"><span className="event-sport">🎾 {event.tour}</span><StateBadge state={event.state} date={event.date} /></div>
+      <div className="event-head"><span className="event-sport">🎾 {event.tour}</span><StateBadge state={event.state} date={event.date} fresh={event} /></div>
+      {event.stale ? <NextUp fresh={event} lastName={event.name} last={event.results[0]?.replace(/ bt .*/, '').replace(/^\(\d+\)\s*/, '') ? `won by ${event.results[0].replace(/ bt .*/, '').replace(/^\(\d+\)\s*/, '')}` : undefined} /> : <>
       <h3>{event.name}</h3>
       <p className="event-place">{event.venue}</p>
       {event.results.length > 0 ? <ul className="tennis-results">{event.results.map((result) => <li key={result}>{result}</li>)}</ul> : <p className="live-empty">Draw and order of play coming soon.</p>}
+      </>}
+      <TodayNews items={event.today} title={`TODAY IN ${event.tour}`} />
       {event.link && <a className="event-link" href={event.link} target="_blank" rel="noopener noreferrer">All results <ArrowUpRight size={13} /></a>}
     </article>
   )
@@ -82,9 +125,11 @@ export function TennisCard({ event }: { event: TennisEvent }) {
 export function GolfCard({ event }: { event: GolfEvent }) {
   return (
     <article className="event-card event-golf">
-      <div className="event-head"><span className="event-sport">⛳ {event.tour}</span><StateBadge state={event.state} date={event.date} /></div>
+      <div className="event-head"><span className="event-sport">⛳ {event.tour}</span><StateBadge state={event.state} date={event.date} fresh={event} /></div>
+      {event.stale ? <NextUp fresh={event} lastName={event.name} last={event.leaders[0] ? `won by ${event.leaders[0].name} (${event.leaders[0].score})` : undefined} /> : <>
       <h3>{event.name}</h3>
       {event.detail && event.state !== 'pre' && <p className="event-place">{event.detail}</p>}
+      {event.state === 'pre' && <Countdown iso={event.date} />}
       {event.leaders.length > 0 ? (
         <ol className="event-results">
           {event.leaders.map((player) => (
@@ -96,7 +141,9 @@ export function GolfCard({ event }: { event: GolfEvent }) {
             </li>
           ))}
         </ol>
-      ) : <p className="live-empty">The field tees off soon.</p>}
+      ) : event.state === 'pre' ? null : <p className="live-empty">The field tees off soon.</p>}
+      </>}
+      <TodayNews items={event.today} title="TODAY IN GOLF" />
       {event.link && <a className="event-link" href={event.link} target="_blank" rel="noopener noreferrer">Full leaderboard <ArrowUpRight size={13} /></a>}
     </article>
   )

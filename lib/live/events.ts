@@ -1,4 +1,5 @@
-import { fetchJson } from './fetch'
+import { fetchJson, type NewsItem } from './fetch'
+import { isStale, nextEvent, todayNews, type NextEvent } from './fresh'
 
 const BASE = 'https://site.api.espn.com/apis/site/v2/sports'
 
@@ -8,26 +9,34 @@ type Competition = { date: string; type?: { abbreviation?: string; text?: string
 type EspnEvent = { id: string; name: string; shortName?: string; date: string; endDate?: string; status?: { type: { state: 'pre' | 'in' | 'post'; detail?: string } }; circuit?: { fullName?: string; address?: { city?: string; country?: string } }; venue?: { fullName?: string }; competitions?: Competition[]; groupings?: Array<{ grouping?: { displayName?: string }; competitions?: Competition[] }>; links?: Array<{ href: string }> }
 
 export type Racer = { position: number; name: string; team?: string; flag?: string }
-export type RaceWeekend = { name: string; circuit?: string; place?: string; state: 'pre' | 'in' | 'post'; date: string; sessions: Array<{ name: string; date: string; state: string }>; results: Racer[]; link?: string }
+/** Every card carries today's headlines; `stale` means the last event ended days ago and `next` is what comes after it. */
+export type Freshness = { stale: boolean; next?: NextEvent; today: NewsItem[] }
+export type RaceWeekend = Freshness & { name: string; circuit?: string; place?: string; state: 'pre' | 'in' | 'post'; date: string; sessions: Array<{ name: string; date: string; state: string }>; results: Racer[]; link?: string }
 export type Fighter = { name: string; record?: string; flag?: string; headshot?: string; winner?: boolean }
 export type Fight = { division: string; red: Fighter; blue: Fighter; state: string; result?: string }
-export type FightCard = { name: string; date: string; venue?: string; state: 'pre' | 'in' | 'post'; fights: Fight[]; link?: string }
-export type TennisEvent = { tour: string; name: string; venue?: string; date: string; endDate?: string; state: 'pre' | 'in' | 'post'; results: string[]; link?: string }
+export type FightCard = Freshness & { name: string; date: string; venue?: string; state: 'pre' | 'in' | 'post'; fights: Fight[]; link?: string }
+export type TennisEvent = Freshness & { tour: string; name: string; venue?: string; date: string; endDate?: string; state: 'pre' | 'in' | 'post'; results: string[]; link?: string }
 
 /** Formula 1: the latest (or next) Grand Prix with its sessions and race result. */
 export async function getFormulaOne(): Promise<RaceWeekend | null> {
-  const data = await fetchJson<{ events?: EspnEvent[] }>(`${BASE}/racing/f1/scoreboard`, 900)
+  const [data, today] = await Promise.all([fetchJson<{ events?: EspnEvent[] }>(`${BASE}/racing/f1/scoreboard`, 900), todayNews('"Formula 1" OR F1 Grand Prix')])
   const event = data?.events?.[0]
   if (!event) return null
+  const state = event.status?.type.state ?? 'pre'
+  const date = event.competitions?.at(-1)?.date ?? event.date
+  const stale = isStale(state, date)
   const sessions = (event.competitions ?? []).map((session) => ({ name: session.type?.abbreviation ?? session.type?.text ?? 'Session', date: session.date, state: session.status?.type.state ?? 'pre' }))
   const race = [...(event.competitions ?? [])].reverse().find((session) => session.status?.type.state === 'post' && session.competitors?.length)
   return {
     name: event.name,
     circuit: event.circuit?.fullName,
     place: [event.circuit?.address?.city, event.circuit?.address?.country].filter(Boolean).join(', ') || undefined,
-    state: event.status?.type.state ?? 'pre',
-    date: event.competitions?.at(-1)?.date ?? event.date,
+    state,
+    date,
     sessions,
+    stale,
+    next: stale ? await nextEvent('racing/f1', true) : undefined,
+    today,
     results: [...(race?.competitors ?? [])].sort((a, b) => (a.order ?? 99) - (b.order ?? 99)).slice(0, 10).map((driver, index) => ({
       position: driver.order ?? index + 1,
       name: driver.athlete?.displayName ?? '',
@@ -40,7 +49,7 @@ export async function getFormulaOne(): Promise<RaceWeekend | null> {
 
 /** UFC: the latest or next fight card, main event first. */
 export async function getUfcCard(): Promise<FightCard | null> {
-  const data = await fetchJson<{ events?: EspnEvent[] }>(`${BASE}/mma/ufc/scoreboard`, 900)
+  const [data, today] = await Promise.all([fetchJson<{ events?: EspnEvent[] }>(`${BASE}/mma/ufc/scoreboard`, 900), todayNews('UFC fight')])
   const event = data?.events?.[0]
   if (!event) return null
   const fighter = (competitor?: Competitor): Fighter => ({
@@ -63,6 +72,8 @@ export async function getUfcCard(): Promise<FightCard | null> {
     date: event.date,
     venue: event.venue?.fullName ?? event.competitions?.[0]?.venue?.fullName,
     state: event.status?.type.state ?? 'pre',
+    stale: isStale(event.status?.type.state ?? 'pre', event.date),
+    today,
     fights,
     link: event.links?.[0]?.href,
   }
@@ -71,9 +82,11 @@ export async function getUfcCard(): Promise<FightCard | null> {
 /** ATP and WTA: the current or most recent tournament and its latest results. */
 export async function getTennis(): Promise<TennisEvent[]> {
   const tours = await Promise.all((["atp", "wta"] as const).map(async (tour): Promise<TennisEvent | null> => {
-    const data = await fetchJson<{ events?: EspnEvent[] }>(`${BASE}/tennis/${tour}/scoreboard`, 900)
+    const [data, today] = await Promise.all([fetchJson<{ events?: EspnEvent[] }>(`${BASE}/tennis/${tour}/scoreboard`, 900), todayNews(tour === 'atp' ? 'ATP tennis' : 'WTA tennis')])
     const event = data?.events?.[0]
     if (!event) return null
+    const state = event.status?.type.state ?? 'pre'
+    const stale = isStale(state, event.endDate ?? event.date)
     const matches = (event.groupings ?? []).flatMap((group) => group.competitions ?? [])
     const results = matches
       .filter((match) => match.status?.type.state === 'post')
@@ -87,8 +100,11 @@ export async function getTennis(): Promise<TennisEvent[]> {
       venue: event.venue?.fullName ?? matches[0]?.venue?.fullName,
       date: event.date,
       endDate: event.endDate,
-      state: event.status?.type.state ?? 'pre',
+      state,
       results,
+      stale,
+      next: stale ? await nextEvent(`tennis/${tour}`) : undefined,
+      today,
       link: event.links?.[0]?.href,
     }
   }))

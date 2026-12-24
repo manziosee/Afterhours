@@ -1,10 +1,11 @@
 import { fetchJson, getRss, type NewsItem } from './fetch'
+import { isStale, nextEvent, todayNews, type NextEvent } from './fresh'
 
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports'
 type State = 'pre' | 'in' | 'post'
 
 export type GolfPlayer = { position: number; name: string; flag?: string; score: string }
-export type GolfEvent = { tour: string; name: string; state: State; date: string; detail?: string; leaders: GolfPlayer[]; link?: string }
+export type GolfEvent = { stale: boolean; next?: NextEvent; today: NewsItem[]; tour: string; name: string; state: State; date: string; detail?: string; leaders: GolfPlayer[]; link?: string }
 export type Side = { name: string; logo?: string; score?: string; winner?: boolean }
 export type WorldMatch = { league: string; home: Side; away: Side; state: State; status: string; date: string; link?: string }
 export type WorldSport = { key: string; sport: string; emoji: string; matches: WorldMatch[]; news: NewsItem[] }
@@ -26,15 +27,18 @@ type GolfData = { events?: Array<{ name: string; date: string; status?: { type?:
 export async function getGolf(): Promise<GolfEvent[]> {
   const tours = [['pga', 'PGA TOUR'], ['lpga', 'LPGA'], ['eur', 'DP WORLD TOUR']] as const
   const events = await Promise.all(tours.map(async ([path, tour]): Promise<GolfEvent | null> => {
-    const data = await fetchJson<GolfData>(`${ESPN}/golf/${path}/scoreboard`, 900)
+    const [data, today] = await Promise.all([fetchJson<GolfData>(`${ESPN}/golf/${path}/scoreboard`, 900), todayNews(path === 'pga' ? 'PGA Tour golf' : path === 'lpga' ? 'LPGA golf' : '"DP World Tour" golf')])
     const event = data?.events?.[0]
     if (!event) return null
+    const state = event.status?.type?.state ?? 'pre'
+    // A tournament runs four days, so it is "old news" two days after the final round.
+    const stale = isStale(state, new Date(Date.parse(event.date) + 4 * 86_400_000).toISOString())
     const leaders = [...(event.competitions?.[0]?.competitors ?? [])]
       .sort((a, b) => (a.order ?? 999) - (b.order ?? 999))
       .slice(0, 6)
       .map((player, index) => ({ position: player.order ?? index + 1, name: player.athlete?.displayName ?? '', flag: player.athlete?.flag?.href, score: typeof player.score === 'object' ? player.score?.displayValue ?? '' : player.score ?? '' }))
       .filter((player) => player.name)
-    return { tour, name: event.name, state: event.status?.type?.state ?? 'pre', date: event.date, detail: event.status?.type?.detail, leaders, link: event.links?.[0]?.href }
+    return { tour, name: event.name, state, date: event.date, detail: event.status?.type?.detail, leaders, link: event.links?.[0]?.href, stale, next: stale ? await nextEvent(`golf/${path}`) : undefined, today }
   }))
   return events.filter((event): event is GolfEvent => event !== null)
 }
@@ -103,7 +107,7 @@ async function getEspnBoard(path: string, league: string, limit: number): Promis
 
 /** Cricket, rugby, volleyball, field hockey and table tennis — scores where there are games, headlines always. */
 export async function getWorldSports(): Promise<WorldSport[]> {
-  const [cricket, rugby, volleyball, collegeVolleyball, hockey, collegeHockey, tableTennis, cricketNews, rugbyNews, volleyballNews, hockeyNews, tableTennisNews] = await Promise.all([
+  const [cricket, rugby, volleyball, collegeVolleyball, hockey, collegeHockey, tableTennis, cricketNews, rugbyNews, volleyballNews, hockeyNews, tableTennisNews, dartsNews, boxingNews] = await Promise.all([
     getScorePanel('cricket', 6),
     getScorePanel('rugby', 6),
     getSportsDb('Volleyball', 6),
@@ -111,11 +115,13 @@ export async function getWorldSports(): Promise<WorldSport[]> {
     getSportsDb('Field Hockey', 6),
     getEspnBoard('field-hockey/womens-college-field-hockey', 'NCAA Women', 3),
     getSportsDb('Table Tennis', 6),
-    getGoogleNews('cricket international', 4),
-    getGoogleNews('rugby union OR "rugby league"', 4),
-    getGoogleNews('volleyball league OR "volleyball nations" OR FIVB', 4),
-    getGoogleNews('"field hockey" OR FIH OR "Hockey India League"', 4),
-    getGoogleNews('"table tennis" OR WTT OR ITTF', 4),
+    todayNews('cricket international', 4),
+    todayNews('rugby union OR "rugby league"', 4),
+    todayNews('volleyball league OR "volleyball nations" OR FIVB', 4),
+    todayNews('"field hockey" OR FIH OR "Hockey India League"', 4),
+    todayNews('"table tennis" OR WTT OR ITTF', 4),
+    todayNews('darts PDC OR "World Darts Championship"', 4),
+    todayNews('boxing fight OR "world title" boxing', 4),
   ])
   return [
     { key: 'cricket', sport: 'Cricket', emoji: '🏏', matches: cricket, news: cricketNews },
@@ -123,5 +129,7 @@ export async function getWorldSports(): Promise<WorldSport[]> {
     { key: 'volleyball', sport: 'Volleyball', emoji: '🏐', matches: [...volleyball, ...collegeVolleyball].slice(0, 6), news: volleyballNews },
     { key: 'field-hockey', sport: 'Field hockey', emoji: '🏑', matches: [...hockey, ...collegeHockey].slice(0, 6), news: hockeyNews },
     { key: 'table-tennis', sport: 'Table tennis', emoji: '🏓', matches: tableTennis, news: tableTennisNews },
-  ]
+    { key: 'darts', sport: 'Darts', emoji: '🎯', matches: [], news: dartsNews },
+    { key: 'boxing', sport: 'Boxing', emoji: '🥊', matches: [], news: boxingNews },
+  ].filter((sport) => sport.matches.length || sport.news.length)
 }

@@ -6,16 +6,16 @@ import { InstallButton } from './pwa/install-button'
 export function SiteFooter() {
   return (
     <footer className="site-footer">
-      <Link className="footer-brand" href="/">AFTERHOURS<span>.</span></Link>
+      <Link prefetch={false} className="footer-brand" href="/">AFTERHOURS<span>.</span></Link>
       <nav className="footer-nav" aria-label="Footer">
-        {CATEGORIES.map((category) => <Link key={category} href={categoryHref(category)}>{category.toUpperCase()}</Link>)}
-        <Link href="/box-office">BOX OFFICE</Link>
-        <Link href="/charts">CHARTS</Link>
-        <Link href="/play">PLAY</Link>
-        <Link href="/this-week">THIS WEEK</Link>
-        <Link href="/search">SEARCH</Link>
-        <Link href="/suggest">SUGGEST</Link>
-        <Link href="/join">JOIN</Link>
+        {CATEGORIES.map((category) => <Link key={category} href={categoryHref(category)} prefetch={false}>{category.toUpperCase()}</Link>)}
+        <Link prefetch={false} href="/box-office">BOX OFFICE</Link>
+        <Link prefetch={false} href="/charts">CHARTS</Link>
+        <Link prefetch={false} href="/play">PLAY</Link>
+        <Link prefetch={false} href="/this-week">THIS WEEK</Link>
+        <Link prefetch={false} href="/search">SEARCH</Link>
+        <Link prefetch={false} href="/suggest">SUGGEST</Link>
+        <Link prefetch={false} href="/join">JOIN</Link>
       </nav>
       <InstallButton />
       <span>© <CurrentYear /> AFTERHOURS STUDIO</span>

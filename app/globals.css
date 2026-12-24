@@ -568,3 +568,6 @@ html { scroll-padding-top: 100px; }
 .table-pair > *, .hub-split-even > * { min-width: 0; }
 .media-table .chart-text { min-width: 0; flex: 1; }
 .media-table .chart-text strong, .media-table .chart-text span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Pictures from other sites that fail to load are hidden rather than showing a broken icon. */
+img.img-broken { opacity: 0 !important; }

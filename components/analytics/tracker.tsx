@@ -101,6 +101,19 @@ export function Tracker() {
       track('client_error', { label: message.slice(0, 300), target: String(reason?.stack ?? '').slice(0, 2000) })
     }
 
+    // A picture from another site that fails (404, blocked): hide it instead of a broken icon, and tell the dashboard once per site.
+    const reportedHosts = new Set<string>()
+    const onResourceError = (event: Event) => {
+      const img = event.target
+      if (!(img instanceof HTMLImageElement)) return
+      img.classList.add('img-broken')
+      let host = ''
+      try { host = new URL(img.currentSrc || img.src).host } catch { return }
+      if (reportedHosts.has(host) || reportedHosts.size >= 3) return
+      reportedHosts.add(host)
+      track('client_error', { label: `Image failed to load from ${host}`, target: (img.currentSrc || img.src).slice(0, 500) })
+    }
+
     // Some browsers skip "hidden" when a tab is closed or a full page load replaces it.
     const onPageHide = () => {
       const page = current.current
@@ -112,12 +125,16 @@ export function Tracker() {
     window.addEventListener('pagehide', onPageHide)
     document.addEventListener('click', onClick, { capture: true })
     window.addEventListener('error', onError)
+    document.addEventListener('error', onResourceError, true)
+    // Pictures that already failed before this script started.
+    for (const img of Array.from(document.images)) if (img.complete && img.naturalWidth === 0 && img.src) onResourceError({ target: img } as unknown as Event)
     window.addEventListener('unhandledrejection', onError)
     return () => {
       document.removeEventListener('visibilitychange', onVisibility)
       window.removeEventListener('pagehide', onPageHide)
       document.removeEventListener('click', onClick, { capture: true })
       window.removeEventListener('error', onError)
+      document.removeEventListener('error', onResourceError, true)
       window.removeEventListener('unhandledrejection', onError)
     }
   }, [])

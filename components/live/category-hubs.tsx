@@ -104,7 +104,7 @@ async function MusicHub() {
     <>
       <section className="hub section-wrap">
         <HubHeading kicker="THE CHARTS, TODAY" title="Most" emphasis="played" note="Apple Music's most-played songs and albums in the US, refreshed daily. Tap ▶ for a preview, or a name for the artist page." />
-        <div className="chart-columns"><ChartList title="Top songs" items={songs.items} /><ChartList title="Top albums" items={albums.items} /></div>
+        <div className="chart-columns"><ChartList title="Top songs" items={songs.items} />{albums.items.length > 0 && <ChartList title="Top albums" items={albums.items} />}</div>
       </section>
       <section className="hub section-wrap">
         <HubHeading kicker="CHARTS AROUND THE WORLD" title="What the world is" emphasis="playing" note="Today's top 25 in Rwanda, Kenya, Nigeria, South Africa, the UK, France and more." />

@@ -43,7 +43,7 @@ export default async function CountryChartPage({ params }: Props) {
       </section>
       <section className="hub section-wrap">
         <HubHeading kicker="MOST PLAYED TODAY" title={`${name}'s`} emphasis="charts" />
-        <div className="chart-columns"><ChartList title="Top songs" items={songs.items} /><ChartList title="Top albums" items={albums.items} /></div>
+        <div className="chart-columns"><ChartList title="Top songs" items={songs.items} />{albums.items.length > 0 && <ChartList title="Top albums" items={albums.items} />}</div>
         <p className="data-credit">Source: {[...new Set([songs.source, albums.source].filter(Boolean))].join(' and ') || 'Apple Music, iTunes and Deezer'} · {name}{songs.source?.includes('Worldwide') ? ` (${name} has no Deezer chart of its own, so this is the worldwide one)` : ''}</p>
       </section>
     </PageShell>

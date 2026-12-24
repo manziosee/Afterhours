@@ -91,3 +91,14 @@ export async function deleteStory(form: FormData) {
   }
   redirect('/admin/stories')
 }
+
+/** Publish today's automatic briefing now, or rebuild it with the latest data. */
+export async function publishDailyBriefing(_: unknown, form: FormData): Promise<{ ok?: string; error?: string }> {
+  await requireAdmin()
+  const { ensureDailyStory, localDate } = await import('@/lib/server/daily-story')
+  if (form.get('rebuild') === '1') await prisma.story.deleteMany({ where: { slug: `today-${localDate()}` } })
+  const story = await ensureDailyStory()
+  if (story) return { ok: `Published: “${story.title}”` }
+  const existing = await prisma.story.findUnique({ where: { slug: `today-${localDate()}` } })
+  return existing ? { ok: 'Today’s briefing is already published.' } : { error: 'Not enough live data right now to write it. Try again in a few minutes.' }
+}

@@ -6,6 +6,9 @@ import { prisma } from '@/lib/db'
 import { Prisma } from '@/lib/generated/prisma/client'
 import { num, timeAgo } from '@/lib/admin/format'
 import { Card, Empty, PageTitle, sectionColor } from '@/components/admin/ui'
+import { ActionForm } from '@/components/admin/action-form'
+import { publishDailyBriefing } from '@/lib/actions/stories'
+import { localDate } from '@/lib/server/daily-story'
 
 export const metadata: Metadata = { title: 'Stories' }
 
@@ -22,6 +25,19 @@ export default async function StoriesPage() {
       <PageTitle title="Stories" description="Write, edit and publish stories. Published stories show on the home page, their section, the RSS feed and Google.">
         <Link className="ad-primary" href="/admin/stories/new"><Plus size={15} /> New story</Link>
       </PageTitle>
+      <Card title="Today’s briefing" hint="Written automatically every morning from live results, charts, box office, markets and Wikipedia news">
+        {(() => {
+          const today = stories.find((story) => story.slug === `today-${localDate()}`)
+          return (
+            <div className="ad-daily">
+              <p className="ad-muted">{today ? <>Published today: <Link className="ad-link" href={`/stories/${today.slug}`} target="_blank">{today.title}</Link>. Edit it like any story below, or rebuild it with the latest numbers.</> : 'Not published yet today. It publishes itself at about 05:30 Kigali time, or now:'}</p>
+              <ActionForm action={publishDailyBriefing} submit={today ? 'Rebuild with latest data' : 'Publish today’s briefing now'} pending="Writing…">
+                {today && <input type="hidden" name="rebuild" value="1" />}
+              </ActionForm>
+            </div>
+          )
+        })()}
+      </Card>
       <Card>
         {sorted.length ? (
           <table className="ad-table">

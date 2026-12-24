@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { HomePage } from '@/components/home/home-page'
 import { RightNow } from '@/components/live/right-now'
 import { getStorySummaries } from '@/lib/stories'
+import { background } from '@/lib/server/log'
+import { ensureDailyStory } from '@/lib/server/daily-story'
 import { absoluteUrl, CATEGORIES, categoryHref, site } from '@/lib/site'
 
 export const revalidate = 300
@@ -12,6 +14,8 @@ export const metadata: Metadata = {
 
 export default async function Home() {
   const stories = await getStorySummaries()
+  // Publishes today's briefing the first time the home page is rebuilt each day (the nightly job does it too).
+  background(() => ensureDailyStory())
 
   const structuredData = [
     {

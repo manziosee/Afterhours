@@ -8,10 +8,18 @@ import { NewsletterForm } from './newsletter-form'
 import { StoryBrowser } from './story-browser'
 import { ForYou } from './for-you'
 import type { StorySummary } from './types'
+import { headlineForToday, pickForToday, todayKey } from '@/lib/daily'
 
 export function HomePage({ stories, rightNow }: { stories: StorySummary[]; rightNow?: React.ReactNode }) {
-  const picks = stories.filter((story) => story.weeklyPick).slice(0, 3)
-  const cover = stories[0]
+  // Everything here changes once a day: the cover story, the headline and tonight's picks.
+  const today = todayKey()
+  const daily = stories.find((story) => story.slug === `today-${today}`)
+  const editorial = stories.filter((story) => !story.slug.startsWith('today-'))
+  const freshToday = editorial.find((story) => story.date === today)
+  const cover = freshToday ?? pickForToday(editorial.slice(0, 12), 1)[0] ?? stories[0]
+  const pool = [...editorial.filter((story) => story.weeklyPick), ...editorial.filter((story) => !story.weeklyPick)].filter((story) => story.slug !== cover?.slug)
+  const picks = pickForToday(pool.slice(0, 15), 3)
+  const headline = headlineForToday()
   const ticker = ['MOVIES', 'MUSIC', 'SPORT', 'ENTERTAINMENT', 'ART', 'CULTURE', 'GOOD TASTE IS A GROUP PROJECT', 'MAKE A NIGHT OF IT']
 
   return (
@@ -19,9 +27,17 @@ export function HomePage({ stories, rightNow }: { stories: StorySummary[]; right
       <SiteHeader />
 
       <section className="hero" id="top">
-        <div className="hero-copy"><div className="eyebrow"><span className="live-dot" /> INDEPENDENT CULTURE JOURNAL <CurrentYear format="volume" /></div><h1>For the<br />culture <em>curious.</em></h1><div className="hero-bottom"><p>What to watch, hear, play and feel next. Movies, music, sport, entertainment &amp; everything in between.</p><a className="round-link" href="#dispatches" aria-label="Explore the latest stories"><ArrowDownRight size={24} /></a></div></div>
-        <Link className="hero-image" href={cover ? `/stories/${cover.slug}` : '#dispatches'} aria-label={cover ? `Read ${cover.title}` : 'Explore the latest stories'}><img src={cover?.image.replace(/w=\d+/, 'w=1400') || '/images/afterhours-feature.png'} alt="" fetchPriority="high" /><span className="hero-image-tag">THE COVER STORY <span>NEW TODAY</span></span><div className="hero-feature"><span>{cover ? `${cover.format} / ${cover.category}` : 'THE LATEST'}</span><h2>{cover?.title || 'The things we feel together'}</h2><span className="feature-cta">STEP INSIDE <ArrowUpRight size={16} /></span></div></Link>
+        <div className="hero-copy"><div className="eyebrow"><span className="live-dot" /> INDEPENDENT CULTURE JOURNAL <CurrentYear format="volume" /></div><h1>{headline.lines[0]}<br />{headline.lines[1]} <em>{headline.accent}</em></h1><div className="hero-bottom"><p>{headline.deck}</p><a className="round-link" href="#dispatches" aria-label="Explore the latest stories"><ArrowDownRight size={24} /></a></div></div>
+        <Link className="hero-image" href={cover ? `/stories/${cover.slug}` : '#dispatches'} aria-label={cover ? `Read ${cover.title}` : 'Explore the latest stories'}><img src={cover?.image.replace(/w=\d+/, 'w=1400') || '/images/afterhours-feature.png'} alt="" fetchPriority="high" /><span className="hero-image-tag">THE COVER STORY <span>{cover?.date === today ? 'NEW TODAY' : 'TODAY’S PICK'}</span></span><div className="hero-feature"><span>{cover ? `${cover.format} / ${cover.category}` : 'THE LATEST'}</span><h2>{cover?.title || 'The things we feel together'}</h2><span className="feature-cta">STEP INSIDE <ArrowUpRight size={16} /></span></div></Link>
       </section>
+
+      {daily && (
+        <Link href={`/stories/${daily.slug}`} className="daily-brief section-wrap">
+          <span className="daily-brief-tag"><span className="live-dot" /> TODAY’S BRIEFING</span>
+          <strong>{daily.title}</strong>
+          <span className="daily-brief-cta">Read in 2 minutes <ArrowUpRight size={15} /></span>
+        </Link>
+      )}
 
       <div className="ticker" aria-hidden="true"><div className="ticker-track">{[...ticker, ...ticker].map((item, index) => <span key={index} className="ticker-item"><span>{item}</span><b>•</b></span>)}</div></div>
 

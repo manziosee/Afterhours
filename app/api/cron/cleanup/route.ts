@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { dbEnabled, prisma } from '@/lib/db'
 import { maybeSendWeeklyReport } from '@/lib/server/alerts'
+import { ensureDailyStory } from '@/lib/server/daily-story'
 
 /** Nightly clean-up (see vercel.json), plus the Monday report email. Vercel sends `Authorization: Bearer $CRON_SECRET`. */
 export async function GET(request: Request) {
@@ -16,5 +17,6 @@ export async function GET(request: Request) {
     prisma.event.deleteMany({ where: { createdAt: { lt: days(400) } } }),
   ])
   const weeklyReport = await maybeSendWeeklyReport().catch(() => false)
-  return NextResponse.json({ weeklyReport, feeds: feeds.count, errors: errors.count, sessions: sessions.count, views: views.count, events: events.count })
+  const dailyStory = Boolean(await ensureDailyStory().catch(() => null))
+  return NextResponse.json({ weeklyReport, dailyStory, feeds: feeds.count, errors: errors.count, sessions: sessions.count, views: views.count, events: events.count })
 }

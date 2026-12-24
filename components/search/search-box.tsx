@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ArrowUpRight, Newspaper, Search } from 'lucide-react'
 import type { SearchHit, SearchResponse } from '@/lib/search'
 import { When } from '@/components/live/when'
+import { GameCard } from '@/components/live/scoreboard'
 import { track } from '@/lib/analytics/client'
 
 const ORDER: SearchHit['type'][] = ['Team', 'League', 'Movie', 'Artist', 'Story', 'Page']
@@ -44,7 +45,7 @@ export function SearchBox({ initial = '' }: { initial?: string }) {
     return () => { clearTimeout(timer); clearTimeout(logTimer); controller.abort() }
   }, [query])
 
-  const { results, knowledge, topics, news } = data
+  const { results, knowledge, topics, news, games } = data
   const groups = ORDER.map((type) => ({ type, hits: results.filter((hit) => hit.type === type) })).filter((group) => group.hits.length)
   const nothing = !results.length && !knowledge && !topics.length && !news.length
 
@@ -72,6 +73,18 @@ export function SearchBox({ initial = '' }: { initial?: string }) {
                 <span className="knowledge-more">Profile & latest news <ArrowUpRight size={14} /></span>
               </div>
             </Link>
+          )}
+
+          {games && (
+            <div className="search-group search-games">
+              <h2>{games.logo && <img src={games.logo} alt="" width={18} height={18} />} {games.team}: {games.live ? 'playing now' : 'latest result & next game'}</h2>
+              <div className="game-grid">
+                {games.live && <GameCard game={games.live} showLeague />}
+                {games.last && <GameCard game={games.last} showLeague />}
+                {games.next && <GameCard game={games.next} showLeague />}
+              </div>
+              <Link className="knowledge-more" href={games.href}>All fixtures & results <ArrowUpRight size={14} /></Link>
+            </div>
           )}
 
           {news.length > 0 && (

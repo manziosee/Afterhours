@@ -6,8 +6,7 @@ import { HubHeading, NewsGrid } from '@/components/live/blocks'
 import { JsonLd, PageShell } from '@/components/page-shell'
 import { ShareBar } from '@/components/story/share-button'
 import { fetchJson } from '@/lib/live/fetch'
-import { getGoogleNews } from '@/lib/live/world-sports'
-import { search, searchTopics, topicHref, wikiHref } from '@/lib/search'
+import { freshNews, newsQuery as topicNewsQuery, search, searchTopics, topicHref, webNews, wikiHref } from '@/lib/search'
 import { absoluteUrl, site } from '@/lib/site'
 
 type Props = { params: Promise<{ title: string }> }
@@ -20,8 +19,6 @@ const getSummary = async (title: string) => {
   return summary?.title ? summary : null
 }
 
-/** "Drake (musician)" → news search for "Drake musician", so the headlines are about the right Drake. */
-const newsQuery = (title: string) => title.replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim()
 const baseName = (title: string) => title.replace(/\s*\(.*\)$/, '')
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -40,7 +37,7 @@ export default async function TopicPage({ params }: Props) {
   if (!topic) notFound()
   const name = baseName(topic.title)
   const isList = topic.type === 'disambiguation'
-  const [news, related, onSite] = await Promise.all([isList ? Promise.resolve([]) : getGoogleNews(newsQuery(topic.title), 9, 900, false), searchTopics(name, 9), search(name)])
+  const [news, related, onSite] = await Promise.all([isList ? Promise.resolve([]) : webNews(topicNewsQuery(name, topic)).then((items) => freshNews(items, name).slice(0, 9)), searchTopics(name, 9), search(name)])
   const others = related.filter((item) => item.title !== topic.title).slice(0, 8)
   const href = topicHref(topic.title)
   const image = topic.originalimage && (topic.originalimage.width ?? 0) <= 2400 ? topic.originalimage.source : topic.thumbnail?.source

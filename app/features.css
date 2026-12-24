@@ -522,3 +522,8 @@
 /* Score alerts toggle (My teams) */
 .alerts-toggle { order: 3; display: inline-flex; flex-direction: column; gap: 4px; margin-left: auto; }
 .alerts-toggle small { max-width: 260px; font-size: 12px; color: var(--destructive, #c0392b); }
+
+/* Search: a team's live game, latest result and next game */
+.search-games h2 { display: flex; align-items: center; gap: 8px; }
+.search-games h2 img { object-fit: contain; }
+.search-games .game-grid { margin-bottom: 10px; }

@@ -13,7 +13,7 @@ export const LEAGUES: Record<LeagueKey, { label: string; sport: string; path: st
   ligue1: { label: 'Ligue 1', sport: 'Football', path: 'soccer/fra.1', group: 'Football', daysBack: 2, daysAhead: 6, standings: 'soccer-fra', blurb: "France's top division and its next generation of stars." },
   nfl: { label: 'NFL', sport: 'American football', path: 'football/nfl', group: 'US sports', daysBack: 0, daysAhead: 0, standings: 'nfl', blurb: '32 teams, 17 games, one Super Bowl.' },
   nba: { label: 'NBA', sport: 'Basketball', path: 'basketball/nba', group: 'US sports', daysBack: 1, daysAhead: 1, standings: 'nba', blurb: 'Every game, every night — East and West.' },
-  nhl: { label: 'NHL', sport: 'Hockey', path: 'hockey/nhl', group: 'US sports', daysBack: 1, daysAhead: 1, standings: 'nhl', blurb: 'The fastest game on ice, chasing the Stanley Cup.' },
+  nhl: { label: 'NHL', sport: 'Hockey', path: 'hockey/nhl', group: 'US sports', daysBack: 2, daysAhead: 4, standings: 'nhl', blurb: 'The fastest game on ice, chasing the Stanley Cup.' },
   mlb: { label: 'MLB', sport: 'Baseball', path: 'baseball/mlb', group: 'US sports', daysBack: 1, daysAhead: 1, standings: 'mlb', blurb: 'Baseball from spring training to the World Series.' },
   ncaam: { label: "NCAA Men's", sport: 'Basketball', path: 'basketball/mens-college-basketball', group: 'US sports', daysBack: 0, daysAhead: 0, standings: 'ncaam', blurb: "College basketball and the AP Top 25 on the road to March Madness." },
   ncaaw: { label: "NCAA Women's", sport: 'Basketball', path: 'basketball/womens-college-basketball', group: 'US sports', daysBack: 0, daysAhead: 0, standings: 'ncaaw', blurb: "Women's college basketball and the AP Top 25." },

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { AutoRefresh } from '@/components/live/auto-refresh'
 import { HubHeading, NewsGrid } from '@/components/live/blocks'
 import { GameCard } from '@/components/live/scoreboard'
 import { When } from '@/components/live/when'
@@ -13,7 +14,7 @@ import { idFromSlug } from '@/lib/slug'
 
 type Props = { params: Promise<{ league: string; team: string }> }
 
-export const revalidate = 900
+export const revalidate = 120
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { league, team } = await params
@@ -44,6 +45,7 @@ export default async function TeamPage({ params }: Props) {
 
   return (
     <PageShell active="Sport" accent={color} crumbs={[{ name: 'Home', href: '/' }, { name: 'Sport', href: '/category/sport' }, { name: config.label, href: leagueHref(league) }, { name: info.name, href: teamHref(league, info.id, info.name) }]}>
+      <AutoRefresh every={60_000} enabled={next?.state === 'in'} startsAt={next?.state === 'pre' ? next.date : undefined} />
       <section className="detail-hero team-hero" style={{ '--team': color ?? 'var(--ink)' } as React.CSSProperties}>
         {info.logo && <img className="team-hero-logo" src={info.logo} alt={`${info.name} crest`} width={150} height={150} />}
         <div>

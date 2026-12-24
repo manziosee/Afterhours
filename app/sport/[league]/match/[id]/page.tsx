@@ -53,7 +53,7 @@ export default async function MatchPage({ params }: Props) {
 
   return (
     <PageShell active="Sport" crumbs={[{ name: 'Home', href: '/' }, { name: 'Sport', href: '/category/sport' }, { name: config.label, href: leagueHref(league) }, { name: `${match.away.short} v ${match.home.short}`, href: matchHref(league, id) }]}>
-      <AutoRefresh enabled={match.state === 'in'} />
+      <AutoRefresh enabled={match.state === 'in'} startsAt={match.state === 'pre' ? match.date : undefined} />
       <section className="match-hero" style={{ '--home': match.home.color ? `#${match.home.color}` : '#333', '--away': match.away.color ? `#${match.away.color}` : '#555' } as React.CSSProperties}>
         <div className="match-meta">
           <span>{config.label}</span>
@@ -130,6 +130,7 @@ export default async function MatchPage({ params }: Props) {
       {match.leaders.length > 0 && (
         <section className="hub section-wrap">
           <HubHeading kicker={showScore ? 'TOP PERFORMERS' : 'PLAYERS TO WATCH'} title={showScore ? 'Game' : 'Season'} emphasis="leaders" />
+          {!showScore && <p className="live-empty">Season averages per game, from ESPN. These switch to this game’s leaders once it starts.</p>}
           <div className="leaders-grid">
             {match.leaders.map((row) => (
               <div key={row.category} className="leader-card">
